@@ -1,6 +1,6 @@
 # Oni wardrobe integration for Bedrock 2259
 
-Oni Capes 0.10.0 uses Endstone 0.11.18's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
+Oni Capes 0.10.1 uses Endstone 0.11.18's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
 
 ## Open from a server interaction
 

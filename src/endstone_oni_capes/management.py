@@ -21,6 +21,7 @@ from threading import RLock
 import time
 from uuid import UUID
 
+from .access_profile import BASE_GROUP, base_ids, known_base_members, validate_assignments
 from .catalogue import Cape, load_catalogue, parse_catalogue
 from .png import decode_png, encode_png
 from .storage import atomic_json, read_json
@@ -106,7 +107,12 @@ def validate_state(state):
                 valid_id(cape)
     for gid, group in state["groups"].items():
         valid_id(gid)
-        if not isinstance(group, dict) or set(group) != {"name", "members"}:
+        if not isinstance(group, dict):
+            raise ValueError("invalid group")
+        fields = {"name", "members"}
+        if gid == BASE_GROUP and "excluded" in group:
+            fields.add("excluded")
+        if set(group) != fields:
             raise ValueError("invalid group")
         text(group["name"])
         members = group["members"]
@@ -114,6 +120,14 @@ def validate_state(state):
             raise ValueError("invalid group membership")
         for member in members:
             identity(member)
+        if "excluded" in group:
+            excluded = group["excluded"]
+            if not isinstance(excluded, list) or len(excluded) > MAX_PLAYERS:
+                raise ValueError("invalid base access exceptions")
+            for who in excluded:
+                identity(who)
+            if len(set(excluded)) != len(excluded) or set(members).intersection(excluded):
+                raise ValueError("invalid base access exceptions")
     if len(state["submissions"]) > MAX_HISTORY:
         raise ValueError("too many retained submissions")
     pending = 0
@@ -163,7 +177,6 @@ class CatalogueManager:
                 validate_state(state)
                 atomic_json(self.state_path, state)
             validate_state(state)
-            from .access_profile import validate_assignments
             validate_assignments(data, state)
             self.data, self.capes, self.state = data, capes, state
             self._catalogue_hash = sha256((self.root / "catalogue.json").read_bytes()).digest()
@@ -234,19 +247,20 @@ class CatalogueManager:
         with self.lock:
             if not cape.enabled or cape.id in self.state["denies"].get(who, ()):
                 return False
-            # OP is a live, server-supplied flag, not a browser field or a saved
-            # group grant. Cache only the validated bundled-ID set per revision.
-            # Disabled entries and explicit denies above remain authoritative.
-            if operator_base:
-                if getattr(self, "_operator_base_revision", None) != self.revision:
-                    from .access_profile import base_ids
-                    self._operator_base_ids = base_ids(self.data, self.state)
-                    self._operator_base_revision = self.revision
-                if cape.id in self._operator_base_ids:
+            # Default access follows the validated base group on existing and
+            # fresh servers. A label, a prefix or a reused ID is never enough.
+            if operator_base or BASE_GROUP in cape.groups:
+                if getattr(self, "_base_revision", None) != self.revision:
+                    self._base_ids = base_ids(self.data, self.state)
+                    group = self.state["groups"].get(BASE_GROUP, {})
+                    self._base_excluded = frozenset(group.get("excluded", ()))
+                    self._base_revision = self.revision
+                if cape.id in self._base_ids and (operator_base or who not in self._base_excluded):
                     return True
             if cape.id in self.state["grants"].get(who, ()):
                 return True
-            if any(who in self.state["groups"].get(g, {}).get("members", ()) for g in cape.groups):
+            if any(who in self.state["groups"].get(g, {}).get("members", ())
+                   for g in cape.groups if g != BASE_GROUP):
                 return True
             if cape.permission:
                 return bool(has_permission(cape.permission))
@@ -363,7 +377,6 @@ class CatalogueManager:
                 for entry in data["capes"]:
                     if entry["id"] == ident:
                         entry.update(changes)
-                from .access_profile import validate_assignments
                 validate_assignments(data, state)
                 capes = parse_catalogue(self.root, data, {k:c.pixels.rgba for k,c in self.capes.items()})
                 self._audit(state, actor, op, ident)
@@ -402,6 +415,17 @@ class CatalogueManager:
                         members.add(who)
                     else:
                         members.discard(who)
+                    if gid == BASE_GROUP:
+                        # A staff removal must survive the player's next join.
+                        excluded = set(state["groups"][gid].get("excluded", ()))
+                        if op == "group_remove":
+                            excluded.add(who)
+                        else:
+                            excluded.discard(who)
+                        if excluded:
+                            state["groups"][gid]["excluded"] = sorted(excluded)
+                        else:
+                            state["groups"][gid].pop("excluded", None)
                     state["groups"][gid]["members"] = sorted(members)
                     detail = f"{gid} {who}"
             elif op == "submit_admin":
@@ -432,7 +456,6 @@ class CatalogueManager:
                          "enabled": True, "permission": "", "access": payload.get("access", "restricted"),
                          "groups": payload.get("groups", []), "visible": payload.get("visible", True)}
                 self._check_groups(entry["groups"])
-                from .access_profile import BASE_GROUP
                 if BASE_GROUP in entry["groups"]:
                     raise ValueError("Base access cannot unlock submitted capes; use individual recipients or another group")
                 give_author = payload.get("grant_author", bool(sub["identity"]))
@@ -548,13 +571,13 @@ class CatalogueManager:
     def snapshot(self, admin=False):
         with self.lock:
             entries = []
-            from .access_profile import base_ids
-            current_base = base_ids(self.data, self.state) if admin else frozenset()
+            current_base = base_ids(self.data, self.state)
             for original in self.data["capes"]:
                 cape = self.capes[original["id"]]
                 if not admin and (not cape.enabled or not cape.visible):
                     continue
                 entry = {"id": cape.id, "name": cape.name, "description": cape.description,
+                         "base_access": cape.id in current_base and BASE_GROUP in cape.groups,
                          "category": cape.category, "author": cape.author,
                          "access": "restricted" if cape.access == "restricted" or cape.permission else "public",
                          "enabled": cape.enabled, "visible": cape.visible,
@@ -566,6 +589,8 @@ class CatalogueManager:
             result = {"revision": self.revision, "capes": entries, "server": "The Kingdom / TK"}
             if admin:
                 result.update(deepcopy(self.state))
+                if BASE_GROUP in result["groups"]:
+                    result["groups"][BASE_GROUP]["members"] = sorted(known_base_members(self.state))
                 for sid, sub in result["submissions"].items():
                     try:
                         sub["png_base64"] = base64.b64encode(self._read_submission(sid)).decode()

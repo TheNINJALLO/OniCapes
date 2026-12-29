@@ -918,7 +918,7 @@ class OniCapes(Plugin):
                 action = parts[1].lower() if len(parts) > 1 else "status"
                 if action == "status":
                     self._tell(sender, str(base_summary(self.manager, " ".join(parts[2:]) if len(parts) > 2 else None)))
-                    self._tell(sender, "Base membership excludes custom capes. Disabled capes and explicit blocks still win.")
+                    self._tell(sender, "Players have base access by default. Custom capes are separate. Disabled capes and explicit blocks still win.")
                 elif action in ("grant", "revoke") and len(parts) >= 3:
                     self._manage(sender, "group_add" if action == "grant" else "group_remove",
                                  {"group": BASE_GROUP, "player": " ".join(parts[2:])})
@@ -996,7 +996,7 @@ class OniCapes(Plugin):
                 self._tell(sender, "Backend running: " + str(bool(self._backend)) + "; configuration: backend.json; staff login: /admin; initial credentials: admin-login.txt (private). Set HTTPS public_origin for players.")
             else:
                 self._tell(sender, "Catalogue: /capesadmin catalog | access <cape> public/restricted | enable/disable/show/hide <cape>")
-                self._tell(sender, "Base collection: base grant/revoke <player> | base status [player]. Custom capes stay separate.")
+                self._tell(sender, "Base collection (included by default): base grant/revoke <player> | base status [player]. Custom capes stay separate.")
                 self._tell(sender, "Access: grant/revoke/deny/undeny <cape> <player> | group create/add/remove ... | groups <cape> <group1,group2|none>")
                 self._tell(sender, "Imports: import <filename.png> [name] | queue | approve <submission> <id> [public/restricted] [author/noauthor] | reject <submission> <reason>")
                 self._tell(sender, "Backend: web start/stop/status | audit | reload | report. Revoke removes a direct grant; deny blocks public/group/permission access too.")

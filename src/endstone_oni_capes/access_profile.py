@@ -1,8 +1,4 @@
-"""One-time restricted access profile, with a bounded built-in collection.
-
-This is manual cosmetic access control. It has no purchases, donor checks or
-payment integration. All writes happen before the plugin accepts requests.
-"""
+"""Default membership for the bundled collection, with staff-managed exceptions."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -50,6 +46,12 @@ def base_ids(data: dict, state: dict) -> frozenset[str]:
     return profile_ids(data) - approved
 
 
+def known_base_members(state: dict) -> set[str]:
+    """Expose effective membership to staff without writing a grant on every join."""
+    group = state["groups"][BASE_GROUP]
+    return (state["players"].keys() | set(group["members"])) - set(group.get("excluded", ()))
+
+
 def validate_assignments(data: dict, state: dict) -> None:
     ids = base_ids(data, state)
     if PROFILE_KEY in data and BASE_GROUP not in state["groups"]:
@@ -82,7 +84,7 @@ def _backup(path: Path) -> None:
 
 
 def install_restricted_profile(manager) -> str:
-    """Restrict all current entries once; never reset subsequent admin choices.
+    """Link bundled capes to the default group once. Keep later staff edits.
 
     The catalogue marker is written last. A failure leaves the profile unmarked
     and plugin startup fails without enabling appearance updates. Re-running is
@@ -93,7 +95,7 @@ def install_restricted_profile(manager) -> str:
         manager._check_external()
         if PROFILE_KEY in manager.data:
             validate_assignments(manager.data, manager.state)
-            return "Restricted access profile already installed; existing staff choices retained."
+            return "Base capes are available by default. Existing catalogue rules and blocks retained."
         data, state = deepcopy(manager.data), deepcopy(manager.state)
         existing = state["groups"].get(BASE_GROUP)
         if existing and (existing["members"] or existing["name"] != BASE_NAME):
@@ -117,8 +119,8 @@ def install_restricted_profile(manager) -> str:
                        f"{len(data['capes'])} entries restricted; {len(ids)} bundled; explicit grants retained")
         manager._commit(state)
         manager._catalogue_commit(data, capes)
-        return (f"Restricted {len(capes)} capes; {len(ids)} in base_capes. No members added. "
-                "Prior rules backed up; direct grants and explicit blocks preserved.")
+        return (f"Enabled {len(ids)} bundled capes by default. "
+                "Prior rules backed up. Direct grants and explicit blocks preserved.")
 
 
 def summary(manager, player: str | None = None) -> dict:
@@ -126,13 +128,13 @@ def summary(manager, player: str | None = None) -> dict:
         ids = base_ids(manager.data, manager.state)
         linked = [cape.id for cape in manager.capes.values()
                   if cape.id in ids and BASE_GROUP in cape.groups]
-        group = manager.state["groups"].get(BASE_GROUP, {"members": []})
+        group = manager.state["groups"][BASE_GROUP]
         result = {"group": BASE_GROUP, "linked_capes": len(linked),
-                  "members": len(group["members"]),
+                  "default_access": True, "members": len(known_base_members(manager.state)),
                   "custom_capes_included": 0}
         if player is not None:
             who = manager.resolve(player)
-            result.update(player=who, member=who in group["members"],
+            result.update(player=who, member=who not in group.get("excluded", ()),
                           direct_grants=len(manager.state["grants"].get(who, [])),
                           explicit_blocks=len(manager.state["denies"].get(who, [])))
         return result

@@ -41,22 +41,17 @@
 
 ## Install
 
-Oni Capes **v0.10.0** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
+Oni Capes **v0.10.1** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
 
-[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/endstone_oni_capes-0.10.0-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/OniCapes-0.10.0.zip) · [Release notes and checksums](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.10.0)
+[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.1/endstone_oni_capes-0.10.1-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.1/OniCapes-0.10.1.zip) · [Release notes and checksums](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.10.1)
 
 1. Stop the server. Back up your world and any existing `plugins/oni_capes/` directory.
 2. Move older Oni Capes wheels out of `plugins/`. Copy the downloaded `.whl` into `plugins/` or extract the wheel from the ZIP's `plugins/` folder. Keep one copy.
-3. Start the server. On a fresh install, the console should report `Oni Capes 0.10.0: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
-4. Have the player join once. Replace `River` with their exact name and run these commands in the **server console**.
-
-```text
-capesadmin base grant River
-capesadmin base status River
-```
+3. Start the server. On a fresh install, the console should report `Oni Capes 0.10.1: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
+4. Join as a regular player and run `/capes`. Open **Collections → The Kingdom** to try TK Royal Standard, or choose **Browse capes** for all 300 bundled designs.
 
 > [!IMPORTANT]
-> The 300 bundled designs start **restricted**. Operators can try them immediately. A base grant lets a regular player wear the bundled collection. Custom submissions have separate access rules. Staff can also [grant capes in the web app](docs/WEB_APP.md#give-a-player-access).
+> **New and returning players get base access automatically**, including on upgrades from v0.10.0. No operator role or manual grant is needed. Disabled capes, individual blocks and designs staff removed from the base collection stay excluded. Custom uploads keep their own access rules. Manage exceptions with [commands](COMMANDS.md#access-and-groups) or the [web app](docs/WEB_APP.md#give-a-player-access).
 
 ## Player guide
 
@@ -92,7 +87,7 @@ Your character stays in the world. Damage, a teleport or two minutes of inactivi
 | I want to… | Start here |
 | --- | --- |
 | See available IDs, hide a cape or restore my original | [Player commands](COMMANDS.md#player-commands) |
-| Give a player one cape or a whole collection | [Access and groups](COMMANDS.md#access-and-groups) |
+| Grant a custom cape or change base access | [Access and groups](COMMANDS.md#access-and-groups) |
 | Open the website and create staff accounts | [Web app setup](docs/WEB_APP.md#first-login) |
 | Paint a cape and send it to staff | [Creator Studio](docs/WEB_APP.md#create-and-submit-a-cape) |
 | Review a design and decide who can wear it | [Submission review](docs/WEB_APP.md#review-a-submission) |

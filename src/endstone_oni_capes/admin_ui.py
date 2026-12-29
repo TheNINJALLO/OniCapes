@@ -70,7 +70,7 @@ def cape_groups(p,player,ident,on_back=None):
             cape_groups(p,u,ident,on_back=on_back)
         choices.append((f"{'[ON]' if gid in c.groups else '[OFF]'} {g['name']}",toggle))
     choices.append(("Back",lambda u:cape(p,u,ident,on_back=on_back)))
-    form(p,player,"Cape access groups","Membership is managed manually. Community categories alone do not grant access.",choices)
+    form(p,player,"Cape access groups","Players have base access by default. Other groups require staff approval.",choices)
 
 
 def players(p,player,page=0,cape_id=None):

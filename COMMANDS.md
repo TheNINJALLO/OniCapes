@@ -9,7 +9,7 @@ Use the leading `/` in Minecraft. Omit it in the server console. Replace `<requi
 | `/capes` or `/cape` | Players with `oni_capes.use`. Everyone has it by default. |
 | `/capesadmin` | The server console and players with `oni_capes.admin`. Operators have it by default. |
 
-The website has [separate staff accounts](docs/WEB_APP.md#staff-accounts). The player permission lets someone use the wardrobe. Each design has its own access rules.
+Players get the wardrobe and the 300 bundled capes by default. The website has [separate staff accounts](docs/WEB_APP.md#staff-accounts). Custom designs have their own access rules.
 
 ## Player commands
 
@@ -58,10 +58,9 @@ Return to the default with `/capes compat auto`. Use `/capes original` to restor
 
 ## Access and groups
 
-To grant the bundled collection, have the player join once. Replace `River` with the player's name and run both lines in the server console. The second should report membership in `base_capes`.
+Everyone starts with the bundled collection, including returning players. After a player joins, replace `River` with their name and check their access in the server console.
 
 ```text
-capesadmin base grant River
 capesadmin base status River
 ```
 
@@ -70,8 +69,8 @@ Use a previously seen name, `xuid:<digits>` or `uuid:<UUID>` for access changes.
 | Command | Effect |
 | --- | --- |
 | `/capesadmin base`, `/capesadmin base status [player]` | Show linked cape and member counts. Include a player to check membership, direct grants and blocks. |
-| `/capesadmin base grant <player>` | Add the player to the bundled collection. Custom designs stay separate. |
-| `/capesadmin base revoke <player>` | Remove base membership. Keep other grants. |
+| `/capesadmin base grant <player>` | Restore default base access after a revocation. Custom designs stay separate. |
+| `/capesadmin base revoke <player>` | Remove default base access for this player across reconnects and restarts. Other grants remain. |
 | `/capesadmin grant <id> <player>` | Grant one cape directly. |
 | `/capesadmin revoke <id> <player>` | Remove only the direct grant. |
 | `/capesadmin deny <id> <player>` | Block one cape for this player across all access routes. |

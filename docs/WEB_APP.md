@@ -25,15 +25,17 @@ On the server machine, open `http://127.0.0.1:8100` and choose a page.
 > [!WARNING]
 > Keep `admin-login.txt`, `staff-accounts.json`, `backend-token.txt` and server backups private. The browser uses a separate staff login. Never enter a Microsoft password, Minecraft password or backend automation token into the sign-in form.
 
-Some pages in v0.10.0 still display **The Kingdom / TK** or older testing labels. Check the running plugin version with `capesadmin status`.
+Some pages still display **The Kingdom / TK** or older testing labels. Check the running plugin version with `capesadmin status`.
 
 ## Give a player access
+
+Since v0.10.1, new and returning players automatically get the 300 bundled designs. Look for the **base** badge in the catalogue. Use the following controls for exceptions and custom designs.
 
 Have the player join the server once. Under **Player access**, enter their exact name in **Player name or verified XUID**. Confirm the identity and existing groups shown below the controls. For duplicate names, enter the verified `xuid:<digits>` or `uuid:<UUID>`.
 
 | Goal | What to click |
 | --- | --- |
-| Unlock the bundled collection | Select **Grant base capes**. Check that `base_capes` appears in the player's groups. |
+| Restore the bundled collection after removal | Select **Grant base capes**. Check that `base_capes` appears in the player's groups. |
 | Give one design | Choose it in **Cape** and select **Grant**. |
 | Remove a grant | Use **Revoke direct grant** for a single cape or **Remove base access** for the collection. Other access rules remain in effect. |
 | Prevent one player from wearing a design | Choose the cape and select **Block**. **Remove block** restores the normal rules. |
@@ -48,7 +50,7 @@ Ask the player to reopen `/capes`. In the example below, River has base access a
 
 1. Under **Player access**, enter a new group ID such as `winter_winners` and a display name. Select **Create group**.
 2. Select the group and the player, then choose **Add selected player**. Repeat for other recipients.
-3. Open **Catalogue**, find the cape and choose **Edit catalogue entry**. Set **Access** to **Restricted**, check the group under **Allowed groups** and select **Save changes**.
+3. Open **Catalogue**, find the cape and choose **Edit catalogue entry**. Set **Access** to **Restricted**, check the group under **Allowed groups** and select **Save changes**. For a group-only design, clear **Base Capes (Bundled Collection)** if it is checked. Direct grants still apply.
 
 **Public** clears the entry's permission and groups. **Visible in the full/public catalogue** controls whether visitors can see the artwork. A restricted cape can still be listed publicly. Turn visibility off to remove its public preview. Clearing **Enabled** stops everyone from wearing the cape.
 
