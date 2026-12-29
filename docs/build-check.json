@@ -1,0 +1,79 @@
+{
+  "executable": "bedrock_server",
+  "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "bytes": 266428720,
+  "layout_path": "definitions/sdl_layouts/DressingRoom_Capes.json",
+  "layout_sha256": "29da49c67018c7c76b3c291b196e98b567a4cd41ad4f32896e027e72d8d3b8ec",
+  "page_id": "DressingRoom_Capes_Offline",
+  "sidebar": "Persona",
+  "controls": [
+    "Layout",
+    "GridList",
+    "VerticalLineDivider"
+  ],
+  "components": [
+    "PersonaOfferInteractionComponent",
+    "AppearanceInteractionComponent",
+    "OpenExpandedAppearanceViewComponent",
+    "PersonaPageDefaultButtonComponent",
+    "HeaderComponent",
+    "ItemListComponent",
+    "DisplayPreviewedPieceOfferComponent",
+    "TextureComponent"
+  ],
+  "offline_piece_type": "persona_capes",
+  "inline_items": 0,
+  "packet_names_found": [
+    "ShowStoreOfferPacket",
+    "ShowProfilePacket",
+    "PlayerSkinPacket",
+    "PlayerAuthInputPacket",
+    "ContainerOpenPacket",
+    "ContainerClosePacket",
+    "RefreshEntitlementsPacket",
+    "ServerStoreInfoPacket",
+    "ModalFormRequestPacket",
+    "ModalFormResponsePacket",
+    "ClientboundCloseFormPacket",
+    "ClientboundDataStorePacket",
+    "ServerboundDataStorePacket",
+    "ClientboundDataDrivenUIShowScreenPacket",
+    "ClientboundDataDrivenUICloseScreenPacket",
+    "ClientboundDataDrivenUIReloadPacket",
+    "ServerboundDataDrivenScreenClosedPacket"
+  ],
+  "page_id_literal_in_executable": false,
+  "client": {
+    "same_persona_layout": true,
+    "layout_sha256": "a6c6d1992be142cdc00a2e9d9d136363ef7a521f355fc90e05f70543ff19dc8b"
+  },
+  "endstone": {
+    "packet_ids": {
+      "ShowStoreOfferPacket": 91,
+      "ShowProfilePacket": 104,
+      "PlayerSkinPacket": 93,
+      "PlayerAuthInputPacket": 144,
+      "ContainerOpenPacket": 46,
+      "ContainerClosePacket": 47,
+      "RefreshEntitlementsPacket": 305,
+      "ServerStoreInfoPacket": 346,
+      "ModalFormRequestPacket": 100,
+      "ModalFormResponsePacket": 101,
+      "ClientboundCloseFormPacket": 310,
+      "ClientboundDataStorePacket": 330,
+      "ServerboundDataStorePacket": 332,
+      "ClientboundDataDrivenUIShowScreenPacket": 333,
+      "ClientboundDataDrivenUICloseScreenPacket": 334,
+      "ClientboundDataDrivenUIReloadPacket": 335,
+      "ServerboundDataDrivenScreenClosedPacket": 343
+    },
+    "wardrobe_named_packet_ids": {},
+    "offer_callback": "virtual void onStoreOfferReceive(ShowStoreOfferRedirectType, const std::string &) = 0;",
+    "sdk_size_assertions_bytes": {
+      "Packet": {
+        "windows": 48,
+        "linux": 48
+      }
+    }
+  }
+}

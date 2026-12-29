@@ -1,0 +1,14 @@
+.work/
+build/
+dist/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+*.pyc
+/bedrock-server*.zip
+*.whl
+.venv/
+.env
+/plugins/
+/worlds/
+*.log

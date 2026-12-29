@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "endstone-oni-wardrobe-trace"
+version = "0.1.0"
+description = "Read-only packet counts for an isolated one-player Bedrock UI test"
+requires-python = ">=3.11"
+
+[project.entry-points.endstone]
+oni-wardrobe-trace = "wardrobe_trace:WardrobeTrace"
+
+[tool.setuptools]
+py-modules = ["wardrobe_trace"]
