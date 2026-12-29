@@ -95,7 +95,7 @@ def install_restricted_profile(manager) -> str:
         manager._check_external()
         if PROFILE_KEY in manager.data:
             validate_assignments(manager.data, manager.state)
-            return "Base capes are available by default. Existing catalogue rules and blocks retained."
+            return "Base group loaded. Existing catalogue rules and blocks retained."
         data, state = deepcopy(manager.data), deepcopy(manager.state)
         existing = state["groups"].get(BASE_GROUP)
         if existing and (existing["members"] or existing["name"] != BASE_NAME):
@@ -119,7 +119,7 @@ def install_restricted_profile(manager) -> str:
                        f"{len(data['capes'])} entries restricted; {len(ids)} bundled; explicit grants retained")
         manager._commit(state)
         manager._catalogue_commit(data, capes)
-        return (f"Enabled {len(ids)} bundled capes by default. "
+        return (f"Linked {len(ids)} bundled capes to the base group. "
                 "Prior rules backed up. Direct grants and explicit blocks preserved.")
 
 

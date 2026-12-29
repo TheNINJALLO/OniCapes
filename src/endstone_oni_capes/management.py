@@ -5,7 +5,7 @@ are serialized here. The main-thread bridge observes revision changes. Keep
 catalogue.json editable, but refuse to overwrite external edits until reloaded.
 """
 from __future__ import annotations
-from . import submission_codes
+from . import submission_codes, designs, progression
 
 import base64
 from copy import deepcopy
@@ -70,7 +70,7 @@ def _new_state():
             "groups": {g: {"name": n, "members": []} for g, n in (
                 ("tk", "The Kingdom"), ("exiled", "Exiled"),
                 ("dominion", "Dominion"), ("midgard", "Midgard"))},
-            "submissions": {}, "audit": [], "notifications": {}}
+            "submissions": {}, "audit": [], "notifications": {}, "designs": {}}
 
 
 def validate_state(state):
@@ -144,6 +144,7 @@ def validate_state(state):
         valid_id(sub.get("cape_id", "invalid"))
         if sub["status"] == "pending":
             pending += 1
+    designs.validate_slots(state, identity, text)
     if pending > MAX_PENDING:
         raise ValueError("pending queue capacity exceeded")
     if not isinstance(state["audit"], list) or len(state["audit"]) > MAX_AUDIT:
@@ -151,10 +152,12 @@ def validate_state(state):
 
 
 class CatalogueManager:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, enable_progression=False):
         self.root = Path(root)
         self.lock = RLock()
         self.revision = 0
+        self._links = {}
+        self.progress = None
         self._tickets = {}  # Hash only, memory only; a restart invalidates codes.
         (self.root / "incoming").mkdir(exist_ok=True)
         (self.root / "submissions").mkdir(exist_ok=True)
@@ -162,12 +165,17 @@ class CatalogueManager:
         if not self.state_path.exists():
             atomic_json(self.state_path, _new_state())
         self.reload()
+        if enable_progression or (self.root / "progression.json").exists():
+            self.progress = progression.Progress(self.root, self.lock, identity)
 
     def reload(self):
         with self.lock:
             data = read_json(self.root / "catalogue.json", 4 * 1024 * 1024)
             capes = parse_catalogue(self.root, data)
             state = read_json(self.state_path, 32 * 1024 * 1024)
+            config = progression.settings(self.root) if self.progress else None
+            if isinstance(state, dict) and "designs" not in state:
+                state["designs"] = {}
             if isinstance(state, dict) and "notifications" not in state:
                 # Additive schema extension, backed up before changing prior state.
                 backup = self.root / "management.pre-0.5.0.json"
@@ -178,6 +186,10 @@ class CatalogueManager:
                 atomic_json(self.state_path, state)
             validate_state(state)
             validate_assignments(data, state)
+            owners, private = designs.load_designs(state, capes)
+            if config:
+                self.progress.configure(config)
+            self.owners, self.designs = owners, private
             self.data, self.capes, self.state = data, capes, state
             self._catalogue_hash = sha256((self.root / "catalogue.json").read_bytes()).digest()
             self._state_hash = sha256(self.state_path.read_bytes()).digest()
@@ -191,6 +203,10 @@ class CatalogueManager:
         with self.lock:
             return dict(self.capes)
 
+    def wearables(self):
+        with self.lock:
+            return self.capes | self.designs
+
     def _check_external(self):
         if sha256((self.root / "catalogue.json").read_bytes()).digest() != self._catalogue_hash:
             raise Conflict("catalogue.json changed externally; use /capesadmin reload first")
@@ -199,6 +215,8 @@ class CatalogueManager:
 
     def _commit(self, state):
         validate_state(state)
+        if len(json.dumps(state, indent=2, ensure_ascii=False).encode()) >= 32 * 1024 * 1024:
+            raise ValueError("management storage full; purge reviewed submissions")
         atomic_json(self.state_path, state)
         self.state = state
         self._state_hash = sha256(self.state_path.read_bytes()).digest()
@@ -247,6 +265,8 @@ class CatalogueManager:
         with self.lock:
             if not cape.enabled or cape.id in self.state["denies"].get(who, ()):
                 return False
+            if cape.id in self.owners:
+                return self.owners[cape.id] == who
             # Default access follows the validated base group on existing and
             # fresh servers. A label, a prefix or a reused ID is never enough.
             if operator_base or BASE_GROUP in cape.groups:
@@ -255,7 +275,9 @@ class CatalogueManager:
                     group = self.state["groups"].get(BASE_GROUP, {})
                     self._base_excluded = frozenset(group.get("excluded", ()))
                     self._base_revision = self.revision
-                if cape.id in self._base_ids and (operator_base or who not in self._base_excluded):
+                if cape.id in self._base_ids and (operator_base or (
+                        who not in self._base_excluded and
+                        (not self.progress or self.progress.allowed(who, cape.id)))):
                     return True
             if cape.id in self.state["grants"].get(who, ()):
                 return True
@@ -266,11 +288,25 @@ class CatalogueManager:
                 return bool(has_permission(cape.permission))
             return cape.access == "public"
 
-    def ticket(self, who):
+    def can_preview(self, who, cape):
+        """Previewable rewards are visible, linked and enabled. No selection authority."""
+        with self.lock:
+            if not self.progress or not cape.visible or not cape.enabled or BASE_GROUP not in cape.groups:
+                return False
+            self.allowed(who, cape, lambda _: False)
+            return (cape.id in getattr(self, "_base_ids", ()) and who not in self._base_excluded
+                    and cape.id not in self.state["denies"].get(who, ()))
+
+    def ticket(self, who, slot=1):
         who = identity(who)
         now = time.monotonic()
         with self.lock:
+            if self.progress and self.progress.dirty:
+                self.progress.flush(force=True)
+            if self.progress and (type(slot) is not int or not 1 <= slot <= self.progress.count(who)):
+                raise ValueError("Invalid design slot")
             live = {k:v for k,v in self._tickets.items() if v[1] > now}
+            self._links = {k:v for k,v in self._links.items() if v[1] > now and v[0] != who}
             if sum(v[0] != who for v in live.values()) >= submission_codes.MAX_ACTIVE:
                 raise ValueError("submission-code capacity reached; try later")
             # Check collisions against EVERY live code before replacing the owner's
@@ -283,8 +319,37 @@ class CatalogueManager:
             else:
                 raise ValueError("Could not generate a unique code. Please try again.")
             self._tickets = {k:v for k,v in live.items() if v[0] != who}
-            self._tickets[key] = (who, now + submission_codes.TTL_SECONDS)
+            self._tickets[key] = (who, now + submission_codes.TTL_SECONDS, slot)
             return submission_codes.display(token)
+
+    def link_creator(self, token):
+        with self.lock:
+            if not self.progress:
+                raise ValueError("Creator slots unavailable")
+            key = submission_codes.digest(token)
+            item = self._tickets.get(key)
+            if not item or item[1] <= time.monotonic():
+                raise PermissionError("Code invalid or expired. Open Create a cape for a new code.")
+            now = time.monotonic()
+            self._links = {k:v for k,v in self._links.items() if v[1] > now}
+            if len(self._links) >= submission_codes.MAX_ACTIVE:
+                raise ValueError("Too many active editor sessions. Please retry later.")
+            slots = designs.slot_info(self, item[0], artwork=True)
+            secret = secrets.token_urlsafe(32)
+            self._links[sha256(secret.encode()).digest()] = item
+            del self._tickets[key]
+            return {"session": secret, "selected": item[2], "slots": slots,
+                    "seconds": self.progress.status(item[0])["seconds"]}
+
+    def submit_linked(self, secret, slot, metadata, png):
+        with self.lock:
+            key = sha256(secret.encode()).digest()
+            item = self._links.get(key)
+            if not item or item[1] <= time.monotonic():
+                raise PermissionError("Link expired. Save a PNG and get a new code in the wardrobe.")
+            sid = self._submit(metadata, png, item[0], "player:" + item[0], slot=slot)
+            del self._links[key]
+            return sid
 
     def submit_player(self, token, metadata, png):
         digest = submission_codes.digest(token)
@@ -292,11 +357,13 @@ class CatalogueManager:
             item = self._tickets.get(digest)
             if not item or item[1] <= time.monotonic():
                 raise PermissionError("submission code is invalid or expired; obtain a new /capes submit code")
-            sid = self._submit(metadata, png, item[0], "player:" + item[0])
+            sid = self._submit(metadata, png, item[0], "player:" + item[0], slot=item[2] if self.progress else None)
             self._tickets.pop(digest, None)  # Consume only after a successful durable submission.
             return sid
 
-    def _submit(self, metadata, png, who, actor):
+    def _submit(self, metadata, png, who, actor, *, slot=None):
+        if actor.startswith("player:") and self.progress:
+            designs.check_slot(self, who, slot)
         if not isinstance(metadata, dict) or set(metadata) - {"name", "description", "author"}:
             raise ValueError("submission metadata only permits name, description and author")
         self._check_external()
@@ -322,6 +389,8 @@ class CatalogueManager:
         state["submissions"][sid] = {"name": name, "description": description, "author": author,
              "identity": who, "status": "pending", "sha256": sha256(canonical).hexdigest(),
              "created": datetime.now(timezone.utc).isoformat(), "cape_id": "unpublished", "note": ""}
+        if slot is not None:
+            state["submissions"][sid]["slot"] = slot
         self._audit(state, actor, "submit", sid)
         try:
             self._commit(state)
@@ -359,7 +428,15 @@ class CatalogueManager:
             self._check_external()
             state = deepcopy(self.state)
             detail, result = "", {}
-            if op == "cape_update":
+            if op == "progress_award":
+                who = self.resolve(payload.get("player"))
+                key = valid_id(payload.get("track"))
+                goal = payload.get("goal", 0)
+                if not self.progress:
+                    raise ValueError("Progression unavailable")
+                result = self.progress.award(who, key, goal)
+                detail = f"{who} {key} {goal}"
+            elif op == "cape_update":
                 ident = valid_id(payload.get("id"))
                 if ident not in self.capes:
                     raise ValueError("unknown cape")
@@ -386,7 +463,7 @@ class CatalogueManager:
             elif op in ("grant", "revoke", "deny", "undeny"):
                 who = self.resolve(payload.get("player"))
                 ident = valid_id(payload.get("cape"))
-                if ident not in self.capes:
+                if ident not in self.capes and not (op in ("deny", "undeny") and self.owners.get(ident) == who):
                     raise ValueError("unknown cape")
                 key = "denies" if op in ("deny", "undeny") else "grants"
                 values = set(state[key].get(who, []))
@@ -447,8 +524,13 @@ class CatalogueManager:
                 sub = state["submissions"].get(sid)
                 if not sub or sub["status"] != "pending":
                     raise ValueError("only pending submissions can be approved")
+                if "slot" in sub:
+                    if (payload.get("access", "restricted") != "restricted" or payload.get("groups")
+                            or payload.get("visible") or payload.get("grant_author", True) is not True):
+                        raise ValueError("Private slots may only be approved for their owner.")
+                    return designs.approve(self, state, sid, sub, actor)
                 ident = valid_id(payload.get("id"))
-                if ident in self.capes or (self.root / "capes" / (ident + ".png")).exists():
+                if ident in self.owners or ident in self.capes or (self.root / "capes" / (ident + ".png")).exists():
                     raise Conflict("cape ID/texture already exists; choose a new ID (no silent overwrites)")
                 raw = self._read_submission(sid)
                 entry = {"id": ident, "name": sub["name"], "description": sub["description"],
@@ -509,7 +591,7 @@ class CatalogueManager:
                 # unrelated texture. Published capes cannot use this operation.
                 sid = valid_id(payload.get("submission"))
                 sub = state["submissions"].get(sid)
-                if not sub or sub["status"] != "approved":
+                if not sub or "slot" in sub or sub["status"] != "approved":
                     raise ValueError("only approved but unpublished submissions can be recovered")
                 ident = valid_id(sub["cape_id"])
                 if ident in self.capes:
@@ -545,7 +627,7 @@ class CatalogueManager:
                 if payload.get("confirm") is not True:
                     raise ValueError("explicit confirmation is required")
                 reviewed = [sid for sid,sub in state["submissions"].items()
-                            if sub["status"] == "rejected" or (sub["status"] == "approved" and sub["cape_id"] in self.capes)]
+                            if sub["status"] == "rejected" or (sub["status"] == "approved" and (sub["cape_id"] in self.capes or "slot" in sub))]
                 for sid in reviewed:
                     state["submissions"].pop(sid)
                 self._audit(state, actor, op, str(len(reviewed)))
@@ -577,7 +659,8 @@ class CatalogueManager:
                 if not admin and (not cape.enabled or not cape.visible):
                     continue
                 entry = {"id": cape.id, "name": cape.name, "description": cape.description,
-                         "base_access": cape.id in current_base and BASE_GROUP in cape.groups,
+                         "base_access": (cape.id in current_base and BASE_GROUP in cape.groups and
+                                         (not self.progress or self.progress.allowed("", cape.id))),
                          "category": cape.category, "author": cape.author,
                          "access": "restricted" if cape.access == "restricted" or cape.permission else "public",
                          "enabled": cape.enabled, "visible": cape.visible,
@@ -589,6 +672,9 @@ class CatalogueManager:
             result = {"revision": self.revision, "capes": entries, "server": "The Kingdom / TK"}
             if admin:
                 result.update(deepcopy(self.state))
+                if self.progress:
+                    result["progress"] = {k: self.progress.status(k) for k in self.state["players"]}
+                    result["tracks"] = {k: p.title for k, p in progression.PACKS.items() if k in progression.EVENTS}
                 if BASE_GROUP in result["groups"]:
                     result["groups"][BASE_GROUP]["members"] = sorted(known_base_members(self.state))
                 for sid, sub in result["submissions"].items():
@@ -613,7 +699,8 @@ class CatalogueManager:
                     if v["identity"] == who and (include_delivered or not v["delivered"])
                     and (k not in self.state["submissions"] or
                          self.state["submissions"][k]["status"] != "approved" or
-                         self.state["submissions"][k]["cape_id"] in self.capes)]
+                         self.state["submissions"][k]["cape_id"] in self.capes or
+                         self.owners.get(self.state["submissions"][k]["cape_id"]) == who)]
 
     def acknowledge(self, who, ids):
         with self.lock:

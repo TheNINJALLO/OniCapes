@@ -48,6 +48,8 @@ class Page:
     title: str
     rows: tuple[Row, ...]
     focus: int = 0
+    info: tuple = ()
+    kind: str = ""
 
     def move(self, step):
         self.focus = (self.focus + step) % len(self.rows)
@@ -67,6 +69,8 @@ class Menu:
     """All paths operate on one immutable, permission-filtered snapshot."""
     def __init__(self, library: Catalogue):
         self.library = library
+        self.progress = None
+        self.locked = set()
         self.gallery = library.landing in ('gallery', 'filtered')
         self.message = ''
         self.filter_label = ''
@@ -105,6 +109,8 @@ class Menu:
     def choose(self):
         self.message = ''
         row = self.page.rows[self.page.focus]
+        if self.progress and self.progress.choose(self, row):
+            return None
         if row.action == 'groups':
             self.stack.append(Page('COLLECTIONS', tuple(self.groups)))
         elif row.action == 'group':

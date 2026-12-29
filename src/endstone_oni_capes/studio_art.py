@@ -133,8 +133,8 @@ def _backdrop():
     return bytes(a.buf)
 
 
-def _controls(a, kind, gallery, home):
-    action, back = ('EQUIP' if gallery else 'OPEN'), ('EXIT' if home else 'BACK')
+def _controls(a, kind, gallery, home, locked=False):
+    action, back = ('GOALS' if locked else 'EQUIP' if gallery else 'OPEN'), ('EXIT' if home else 'BACK')
     if kind == 'TOUCH':
         a.label(256, 346, 'TAP HOTBAR SLOTS', MUTED, center=True)
         controls = [('1', 'PREV'), ('2', 'NEXT'), ('3', action), ('4', back)]
@@ -182,6 +182,47 @@ def _icon(a, x, y, action, color):
             a.rect(x+19+i*2, y+22-i*2, 4, 4, color)
 
 
+def _details(a, page):
+    scale = 2 if len(page.title) <= 20 else 1
+    a.label(16, 65, page.title, TEXT, scale, limit=39)
+    if page.kind == "reward":
+        a.label(137, 94, "COLLECTION UNLOCKED", GOLD, 2, center=True)
+        a.label(137, 119, f"{len(page.info)} CAPES / YOURS TO KEEP", MINT, center=True)
+        for i, cape in enumerate(page.info[:10]):
+            x, y = 16+(i % 5)*49, 140+(i//5)*74
+            a.box(x-2, y-2, 44, 68, SLATE)
+            a.cape(x, y, cape.rgba)
+    elif page.kind == "goals":
+        status, detail, goals = page.info
+        a.label(16, 91, status, GOLD, limit=38)
+        a.label(16, 106, detail, MUTED, limit=38)
+        for i, (name, done, target, suffix) in enumerate(goals):
+            y = 126+i*40
+            a.box(12, y, 251, 37, SLATE)
+            scale = 2 if len(name) <= 19 else 1
+            a.label(20, y+3, name, TEXT, scale, limit=30)
+            value = "COMPLETE"
+            if done < target:
+                value = (f"{done//60}H {done%60}M / {target//60} HOURS" if suffix == "M"
+                         else f"{done} / {target}")
+            a.label(20, y+20, value, MINT if done >= target else GOLD, limit=35)
+            a.rect(20, y+30, 235, 4, RULE)
+            if done:
+                a.rect(20, y+30, min(235, 235*done//target), 4, MINT)
+    else:
+        code, address, detail = page.info
+        a.label(16, 98, "OPEN THE CREATOR ON YOUR PHONE", GOLD)
+        for n in range(0, min(len(address), 117), 39):
+            a.label(16, 116+n//39*13, address[n:n+39], TEXT)
+        a.box(12, 164, 250, 61, SLATE)
+        a.label(137, 182, code, GOLD, 3, center=True)
+        a.label(137, 236, detail, TEXT, center=True, limit=38)
+        a.label(137, 255, "PRIVATE / NEVER SHARE YOUR CODE", MINT, center=True)
+        a.label(137, 272, "A NEW CODE REPLACES THE LAST ONE", MUTED, center=True)
+    a.box(12, 294, 251, 36, MINT)
+    a.label(137, 305, page.rows[0].title, INK, 2, center=True)
+
+
 def _menu(a, menu, kind, editing):
     page = menu.page
     if editing:
@@ -192,6 +233,10 @@ def _menu(a, menu, kind, editing):
         a.label(15, 312, 'Only available capes are shown', MUTED)
         prompt = 'ESC TO SEARCH' if kind == 'KEYS' else 'CLOSE SIGN TO SEARCH'
         a.label(256, 359, prompt, TEXT, 2, center=True)
+        return
+    if page.kind:
+        _details(a, page)
+        _controls(a, kind, False, False)
         return
     start = page.focus//9*9
     rows = page.rows[start:start+9]
@@ -210,17 +255,22 @@ def _menu(a, menu, kind, editing):
         mid = y+(h-4)//2
         if active:
             a.rect(12, mid-8, 4, 16, MINT)
-        if home:
+        if home and len(page.rows) > 4:
+            a.label(23, mid-7, str(i+1) if kind == 'KEYS' else '>', MINT if active else MUTED, 2)
+            a.label(46, mid-13, row.title, TEXT, 2, limit=16)
+            detail = menu.message if row.action == 'search' and menu.message else row.detail
+            a.label(46, mid+6, detail, GOLD if active else MUTED, limit=32)
+        elif home:
             a.box(21, mid-21, 42, 42, INK)
             _icon(a, 26, mid-16, row.action, MINT if active else GOLD)
             a.label(74, mid-14, row.title, TEXT, 2)
             detail = menu.message if row.action == 'search' and menu.message else row.detail
             a.label(74, mid+9, detail, GOLD if detail != row.detail else MUTED, limit=28)
         else:
-            scale = 2 if len(row.title.upper()) <= 15 else 1
+            scale = 2 if len(row.title.upper()) <= (14 if len(row.detail) < 6 else 13) else 1
             a.label(24, mid-4, str(i+1) if kind != 'TOUCH' else '>', MINT if active else MUTED)
-            a.label(39, mid-7*scale//2, row.title, TEXT, scale, limit=15 if scale == 2 else 29)
-            a.label(227, mid-4, row.detail, GOLD, center=True, limit=5)
+            a.label(39, mid-7*scale//2, row.title, TEXT, scale, limit=14 if scale == 2 else 26)
+            a.label(225, mid-4, row.detail, GOLD, center=True, limit=7)
         if active:
             a.label(246, mid-7, '>', MINT, 2)
         elif home and kind == 'KEYS':
@@ -243,13 +293,16 @@ def render(catalogue, index, *, menu=None, device='PC', kind='KEYS', editing=Fal
     a.label(414, 12 if large else 16, selected.name, TEXT, 2 if large else 1,
             center=True, limit=15 if large else 28)
     subtitle = 'EQUIPPED' if selected.id == catalogue.equipped else selected.category
-    if gallery and menu and menu.filter_label:
+    locked = bool(gallery and menu and selected.id in menu.locked)
+    if locked:
+        subtitle = "LOCKED / VIEW GOALS"
+    elif gallery and menu and menu.filter_label:
         subtitle = menu.filter_label
     a.label(414, 33, subtitle, MINT, center=True, limit=27)
     if not gallery:
         _menu(a, menu, kind, editing)
         return bytes(a.buf)
-    _controls(a, kind, True, False)
+    _controls(a, kind, True, False, locked)
     for slot in range(PAGE):
         x, y = 12+(slot % 3)*87, 61+(slot//3)*93
         i = page*PAGE + slot
@@ -265,6 +318,11 @@ def render(catalogue, index, *, menu=None, device='PC', kind='KEYS', editing=Fal
         a.cape(x+20, y+10, entry.rgba)
         if kind != 'TOUCH':
             a.label(x+7, y+8, str(slot+1), MINT if focus else MUTED)
+        if menu and entry.id in menu.locked:
+            a.box(x+62, y+12, 13, 10, GOLD, 1)
+            a.box(x+64, y+6, 9, 9, GOLD, 2)
+            a.rect(x+66, y+8, 5, 4, INK)
+            a.rect(x+68, y+15, 2, 4, INK)
         if entry.id == catalogue.equipped:
             a.rect(x+65, y+10, 3, 3, GOLD)
             a.rect(x+68, y+13, 3, 3, GOLD)

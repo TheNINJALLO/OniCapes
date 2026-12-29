@@ -35,30 +35,45 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.mp4"><strong>Watch the walkthrough</strong> (MP4, 1m 56s)</a> &bull;
+  <a href="https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.mp4"><strong>Watch the v0.10.0 walkthrough</strong> (MP4, 1m 56s)</a> &bull;
   <a href="https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.srt">English captions</a>
 </p>
 
 ## Install
 
-Oni Capes **v0.10.1** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
+Oni Capes **v0.11.0** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
 
-[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.1/endstone_oni_capes-0.10.1-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.1/OniCapes-0.10.1.zip) · [Release notes and checksums](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.10.1)
+[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/endstone_oni_capes-0.11.0-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/OniCapes-0.11.0.zip) · [SHA-256 checksums](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/SHA256SUMS.txt) · [Release notes](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.11.0)
+
+Read the [upgrade notes](docs/PROGRESSION.md#install-and-upgrade) before replacing a previous version.
 
 1. Stop the server. Back up your world and any existing `plugins/oni_capes/` directory.
 2. Move older Oni Capes wheels out of `plugins/`. Copy the downloaded `.whl` into `plugins/` or extract the wheel from the ZIP's `plugins/` folder. Keep one copy.
-3. Start the server. On a fresh install, the console should report `Oni Capes 0.10.1: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
-4. Join as a regular player and run `/capes`. Open **Collections → The Kingdom** to try TK Royal Standard, or choose **Browse capes** for all 300 bundled designs.
+3. Start the server. On a fresh install, the console should report `Oni Capes 0.11.0: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
+4. Join as a regular player. Open `/capes` and choose **Collections → The Kingdom**. The five starter capes should be available.
 
 > [!IMPORTANT]
-> **New and returning players get base access automatically**, including on upgrades from v0.10.0. No operator role or manual grant is needed. Disabled capes, individual blocks and designs staff removed from the base collection stay excluded. Custom uploads keep their own access rules. Manage exceptions with [commands](COMMANDS.md#access-and-groups) or the [web app](docs/WEB_APP.md#give-a-player-access).
+> v0.11.0 changes the default from all 300 designs to the Kingdom set plus earned collections. Existing direct grants, blocks and previously saved bundled choices carry over. Operators retain bundled access. To keep the earlier behavior, set `enabled` to `false` in `plugins/oni_capes/progression.json` and run `capesadmin reload`.
+
+## Progression and private designs
+
+Choose **Progression** for seasonal expeditions, community events, holiday challenges and playtime rewards. Preview locked designs and use **Goals** to see what remains. Open **New rewards** when a track is complete. Progress stays in the wardrobe while normal gameplay stays clear.
+
+<p align="center">
+  <a href="docs/PROGRESSION.md"><img src="docs/assets/reward-goals.png" width="45%" alt="Winter objectives on the private wardrobe map"></a>
+  <a href="docs/PROGRESSION.md"><img src="docs/assets/reward-locked.png" width="45%" alt="Locked Winter capes in preview mode"></a>
+</p>
+
+**My designs** starts with one private slot. Earn more at 25, 100 and 250 active hours. Link a phone or computer with the one-use code on the wardrobe wall, paint both faces, then submit for staff review. Reopen **My designs → Wear designs** after approval.
+
+[Configure challenges and rewards](docs/PROGRESSION.md) · [Use the mobile builder](docs/WEB_APP.md#create-and-submit-a-cape) · [Award a contest slot](COMMANDS.md#progression)
 
 ## Player guide
 
 Stand on dry ground with clear space nearby and run `/capes` or `/cape`. From here you can browse, search and equip entirely within the wardrobe.
 
 1. Choose **Browse capes** for the gallery or **Collections** to explore by theme.
-2. Select **Search** and type a name, theme or creator on the sign. Try `winter`. Close the editor to search, or leave it blank to cancel. Only you see the sign. Your search stays out of chat.
+2. Select **Search** and type a name, theme or creator on the sign. Try `kingdom`. Close the editor to search, or leave it blank to cancel. Only you see the sign. Your search stays out of chat.
 3. Move through the results to preview each cape. **Turn** rotates your character. **Equip** saves the selection and exits. A gold check marks your saved cape.
 4. Use **Back** to leave a preview without saving. **Browse capes** clears the filter. Use **Exit** from the main menu to return to the game.
 
@@ -97,9 +112,9 @@ The web app starts with the plugin. On the server machine, open `http://127.0.0.
 
 ## Compatibility
 
-Windows 26.71 was tested in game. Players have also confirmed the wardrobe works on **PlayStation and Xbox**. Physical testing on Switch, Android and iOS is still pending. Character Creator and Marketplace outfits depend on the client loading their assets.
+Earlier wardrobe versions were tested on Windows 26.71 and confirmed by players on **PlayStation and Xbox**. The new progression screens have been tested with simulated inputs. Physical testing on Switch, Android and iOS is still pending. Character Creator and Marketplace outfits depend on the client loading their assets.
 
-The wardrobe uses private maps, a camera and a preview actor. It leaves the Dressing Room and store untouched and requires no JSON UI override, DDUI, ActionForm or ModalForm. Separate staff, submission and compatibility tools use forms. The optional texture pack provides artwork for those tools. The wardrobe reads the cape pixels directly. Saved choices apply on this server only.
+The wardrobe uses private maps, a camera and a preview actor. It leaves the Dressing Room and store untouched and requires no JSON UI override, DDUI, ActionForm or ModalForm. Separate staff and compatibility tools use forms. The optional texture pack provides artwork for those tools. The wardrobe reads the cape pixels directly. Saved choices apply on this server only.
 
 <details>
 <summary>Upgrading from the retired 0.8.0 UI test</summary>

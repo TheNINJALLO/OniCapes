@@ -138,6 +138,8 @@ def review(p,player,sid):
     options=[("Approve / restricted (no automatic grant)",lambda u:approve(u,"restricted")),
              ("Approve / public for everyone",lambda u:approve(u,"public"))]
     if sub["identity"]:options.append(("Approve / creator-only grant",lambda u:approve(u,"restricted",True)))
+    if "slot" in sub:
+        options = [("Approve private slot " + str(sub["slot"]), lambda u: approve(u, "restricted", True))]
     options += [("Reject",lambda u:p._manage(u,"reject",{"submission":sid,"note":"Not approved by staff"})),
                 ("Back",lambda u:submissions(p,u))]
     form(p,player,"Review: "+sub["name"],f"{sub['description']}\nCredit: {sub['author'] or 'none'}\nVerified submitter: {sub['identity'] or 'admin upload'}\nAuto ID: {ident}\nUse the browser panel for a custom ID, category, and pixel preview.",options)

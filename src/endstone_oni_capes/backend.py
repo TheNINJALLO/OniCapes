@@ -28,6 +28,11 @@ STATIC = {"/": ("web", "index.html", "text/html; charset=utf-8"),
           "/app.js": ("web", "app.js", "text/javascript; charset=utf-8"),
           "/style.css": ("web", "style.css", "text/css; charset=utf-8"),
           "/creator": ("web", "creator.html", "text/html; charset=utf-8"),
+          "/advanced": ("web", "advanced.html", "text/html; charset=utf-8"),
+          "/creator.css": ("web", "creator.css", "text/css; charset=utf-8"),
+          "/scene.js": ("web", "scene.js", "text/javascript; charset=utf-8"),
+          "/icons.js": ("web", "icons.js", "text/javascript; charset=utf-8"),
+          "/advanced.js": ("web", "advanced.js", "text/javascript; charset=utf-8"),
           "/creator.js": ("web", "creator.js", "text/javascript; charset=utf-8"),
           "/template.png": ("templates", "TK_Cape_Blank_64x32.png", "image/png"),
           "/uv-guide.svg": ("templates", "TK_Cape_UV_Guide.svg", "image/svg+xml"),
@@ -323,15 +328,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard():
             return
         auth_paths = {"/api/auth/login", "/api/auth/logout", "/api/auth/password", "/api/auth/users"}
-        if self.path not in auth_paths | {"/api/admin/action", "/api/admin/publish", "/api/submit"}:
+        player_paths = {"/api/submit", "/api/creator/link", "/api/creator/submit"}
+        if self.path not in auth_paths | player_paths | {"/api/admin/action", "/api/admin/publish"}:
             self._reply(404, {"error": "not found"})
             return
         if self.path.startswith("/api/admin/") and not self._admin():
             return
-        if self.path == "/api/submit" and not self.server.config["player_submissions"]:
+        if self.path in player_paths and not self.server.config["player_submissions"]:
             self._reply(403, {"error": "player submissions are disabled"})
             return
-        if self.path == "/api/submit":
+        if self.path in player_paths:
             # Separate from ordinary web navigation/auth. Do not trust client-
             # supplied forwarding headers to evade the short-code guess limit.
             if (not self.server.submit_limiter.allow(self.client_address[0]) or
@@ -382,10 +388,25 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.manager.act(data["op"], data["data"], expected=data["revision"], actor=self.admin_user)
                 if self.server.publisher:
                     self.server.publisher.request()
+            elif self.path == "/api/creator/submit":
+                auth = self.headers.get("Authorization", "")
+                if not auth.startswith("Creator ") or len(auth) > 120:
+                    raise PermissionError("Link a creator code first.")
+                if set(data) != {"metadata", "png_base64", "slot", "rights"} or data["rights"] is not True:
+                    raise ValueError("A slot, design and permission confirmation are required.")
+                png = self.server.manager._decode_upload(data["png_base64"])
+                sid = self.server.manager.submit_linked(auth[8:], data["slot"], data["metadata"], png)
+                result = {"submission": sid, "status": "pending"}
             else:
                 auth = self.headers.get("Authorization", "")
                 if not auth.startswith("Submission ") or len(auth) > 150:
                     raise PermissionError("a private /capes submit code is required")
+                if self.path == "/api/creator/link":
+                    if data:
+                        raise ValueError("A code alone is required.")
+                    result = self.server.manager.link_creator(auth[11:])
+                    self._reply(200, {"ok": True, "result": result})
+                    return
                 if set(data) != {"metadata", "png_base64"}:
                     raise ValueError("metadata and png_base64 are required")
                 png = self.server.manager._decode_upload(data["png_base64"])

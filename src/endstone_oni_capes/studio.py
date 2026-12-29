@@ -22,6 +22,7 @@ from .navigation import normalize_query
 from .protocol import PLAYER_LIST, PLAYER_SKIN, make_skin_packet
 from .studio_menu import Menu, input_kind, platform
 from .wardrobe import Catalogue
+from .rewards_menu import RewardsMenu, show_link
 
 
 @dataclass
@@ -299,7 +300,9 @@ class Studio:
         who = self.p._who(player)
         cape = self.p.capes.get(room.selected.id)
         capture = self.p.engine.capture_for(who)
-        if (not capture or not cape or not cape.enabled or not self.p._allowed(player, cape)
+        if (not capture or not cape or not cape.enabled or
+                not (self.p._allowed(player, cape) or (cape.id in room.menu.locked and
+                     self.p.manager.can_preview(self.p._identity(player), cape)))
                 or cape.pixels.digest != room.selected.digest):
             raise ValueError("The preview is no longer available")
         return capture.skin.with_cape(cape.pixels, self.p.engine.options_for(who))
@@ -329,6 +332,9 @@ class Studio:
         index = next((i for i, e in enumerate(catalogue.entries) if e.id == catalogue.equipped), 0)
         room = Room(token, catalogue, index, player.inventory.held_item_slot,
                     (loc.x, loc.y, loc.z), stage, player.dimension.type.value, view, self.preset)
+        manager = getattr(self.p, "manager", None)
+        if manager and getattr(manager, "progress", None) and catalogue.landing != "filtered":
+            RewardsMenu(room.menu, manager, self.p._identity(player))
         skin = self._skin(player, room)
         self.rooms[who] = room
         x, y, z = stage
@@ -449,11 +455,19 @@ class Studio:
     def _choose_row(self, player, room):
         row = room.menu.choose()
         if row is None:
+            page = room.menu.page
+            if page.kind in ("goals", "reward") and page.rows[0].entries:
+                # The actor on the goal screen wears the featured reward. The
+                # token still only covers designs currently owned by the player.
+                room.catalogue = Catalogue(page.rows[0].entries, room.menu.library.equipped)
+                room.index = 0
             return
         if row.action == 'exit':
             self.p.wardrobe.close(player, room.token)
         elif row.action == 'gallery':
             room.browse(row.entries, '' if row.entries is room.menu.library.entries else row.title)
+        elif row.action == 'link':
+            show_link(self.p, player, room.menu, int(row.section))
         elif row.action == 'search':
             self._begin_search(player, room)
 
@@ -546,6 +560,11 @@ class Studio:
                 if action == 'hit':
                     self._turn(player, room)
                 elif before == room.selected.id and room.canvas is not None:
+                    if before in menu.locked:
+                        menu.back()
+                        room.actions.clear()
+                        repaint = True
+                        break
                     if not api.select(player, room.token, before):
                         self.p._tell(player, "Cape unchanged. Reopen /capes to try again.")
                     return

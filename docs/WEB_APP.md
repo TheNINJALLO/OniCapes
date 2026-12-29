@@ -29,13 +29,13 @@ Some pages still display **The Kingdom / TK** or older testing labels. Check the
 
 ## Give a player access
 
-Since v0.10.1, new and returning players automatically get the 300 bundled designs. Look for the **base** badge in the catalogue. Use the following controls for exceptions and custom designs.
+In v0.11.0, players start with five Kingdom designs and unlock more through [progression](PROGRESSION.md). Look for the **base** badge in the catalogue. Use the following controls for exceptions and custom designs.
 
 Have the player join the server once. Under **Player access**, enter their exact name in **Player name or verified XUID**. Confirm the identity and existing groups shown below the controls. For duplicate names, enter the verified `xuid:<digits>` or `uuid:<UUID>`.
 
 | Goal | What to click |
 | --- | --- |
-| Restore the bundled collection after removal | Select **Grant base capes**. Check that `base_capes` appears in the player's groups. |
+| Restore eligibility for starter and earned capes | Select **Grant base capes**. Check that `base_capes` appears in the player's groups. |
 | Give one design | Choose it in **Cape** and select **Grant**. |
 | Remove a grant | Use **Revoke direct grant** for a single cape or **Remove base access** for the collection. Other access rules remain in effect. |
 | Prevent one player from wearing a design | Choose the cape and select **Block**. **Remove block** restores the normal rules. |
@@ -64,29 +64,28 @@ As owner, open **Staff accounts**, enter a username, choose the role and select 
 
 You can do this from a second device while playing on PC, PlayStation or Xbox. There is no staff sign-in for creators. For a local test on the server machine, open `http://127.0.0.1:8100/creator`.
 
-1. Open **Creator Studio** at the server's `/creator` address. Paint **Face A / outer design** or use **Import a 64 x 32 PNG**. Each broad face is 10 × 16 pixels.
-2. Paint **Face B / inner design** or choose **Copy outer to inner**. Use **Match thin edges to outer** if you want matching sides. Check **Texture preview** for both faces.
-3. Add a **Cape name**, creator credit and description. Select **Export wearable PNG** before leaving the page. The editor keeps work in the current tab and has no autosave.
-4. In Minecraft, run `/capes submit`. Enter your private eight-character code under **Send for approval**. Case and the dash are optional. A code lasts one hour, is consumed on success and is replaced if you request another.
-5. Confirm that you have permission to submit the artwork. Select **Submit to the approval queue** and wait for the submission ID. You can have up to three pending designs.
-6. Check `/capes inbox` for the decision. If staff grant access, reopen `/capes`, find the name and choose **Equip**. Your current cape stays equipped until you choose a new one.
+1. In the wardrobe, choose **My designs → Link slot 1**. You can also open the slot list with `/capes submit`. Look for the eight characters on your private map.
+2. Open the server's HTTPS `/creator` address. Select **Link player** and enter the code. It expires after one hour. A successful link consumes the code, and that tab can make one submission during the remaining time. A new code invalidates any prior link.
+3. Select **Outer** or **Inner**. Paint, erase, fill or sample a color. The mirror tool paints both halves, the copy button transfers the current face to the other side, and the arrows turn the preview. Thin edges follow the outer face. The model is a preview, and the final appearance depends on your in-game skin.
+4. Name your design and **Save PNG** to keep a local copy. The editor keeps drafts in the tab. Save any work before closing it or linking a different player.
+5. Select **Submit for review**, add optional credit or a note, confirm permission to use the art and submit. One design per slot can be pending, with a maximum of three pending submissions per player.
+6. Check your in-game inbox for the decision. If staff request changes, link again to load the draft and feedback. After approval choose **My designs → Wear designs**. You can redesign the slot after 30 days. Your current design stays available until its replacement is approved.
 
 <p align="center">
-  <a href="assets/creator-studio.png"><img src="assets/creator-studio.png" width="620" alt="Creator Studio showing the Moonrise example, outer and inner faces, PNG export and the submission form"></a>
+  <a href="assets/creator-phone.png"><img src="assets/creator-phone.png" width="320" alt="Phone builder with both the pixel grid and rotating cape preview"></a>
 </p>
 
-For an external editor, download **Blank PNG template** and **UV layout guide** from the page. Keep the final PNG at **64 × 32 pixels**, 8-bit, non-interlaced, at most 256 KiB. Use RGB or RGBA and include visible pixels. The guide itself is a reference. The plugin also copies these files into `plugins/oni_capes/creator_templates/`.
+**Advanced editor** opens `/advanced` with tools for painting edges or the entire atlas. Enter an unused slot code directly when submitting from that editor. You can also import and export PNGs between editors. Files must be 64 × 32 pixels, 8-bit, non-interlaced, at most 256 KiB. The plugin includes a PNG template and a guide in `plugins/oni_capes/creator_templates/`.
 
 ## Review a submission
 
-1. Sign in at `/admin` and open **Submissions**. If someone submitted while the panel was open, use **Refresh** on the **Catalogue** tab to load changes.
-2. Inspect the preview, credit and **Verified submitter**. Give the cape a unique ID such as `moonrise`. Use 1–48 lowercase letters, digits or underscores, starting with a letter or digit.
-3. For a creator-only cape, keep **Restricted**, leave the group IDs blank and check **Grant this specific cape to its verified creator**. Clear **Show in catalogue** if the artwork should be private. To share it, choose **Public** or add existing group IDs under **Restricted**. Custom submissions cannot join `base_capes`.
-4. Choose **Approve and publish** and confirm. To decline, enter a **Rejection note** and select **Reject**. The verified player receives the decision in game, including after their next login.
+1. Sign in at `/admin` and open **Submissions**. Refresh if necessary.
+2. Inspect both faces, the name and verified submitter. For a **Private design** use **Approve for creator** or enter actionable feedback and choose **Request changes**. Private slots stay out of the shared catalogue and optional texture pack.
+3. For a shared catalogue upload, choose a unique ID with 1–48 lowercase letters, digits or underscores, starting with a letter or digit. Select **Restricted** and the relevant grants and groups, or **Public**. Clear **Show in catalogue** for a hidden entry. Choose **Approve and publish**, or leave a note and choose **Reject**.
 
 **For a PNG sent directly to staff**, use **Submissions → Add a design for review**. Upload the PNG, supply a name and optionally identify a verified player. Choose **Upload to approval queue**. Review it as above. Without a verified player, grant access separately after approval. Staff can also [import a file from the server console](../COMMANDS.md#submissions).
 
-Approved artwork enters the live catalogue. **Menu delivery** tracks the separate texture pack for auxiliary menus. If that pack changes, restart and reconnect for those images. The wardrobe can show the design as soon as the player reopens it with access.
+Approved shared imports enter the live catalogue. **Menu delivery** tracks the separate texture pack for auxiliary menus. If that pack changes, restart and reconnect for those images. The wardrobe can show the design as soon as the player reopens it with access.
 
 ## Share the app with players
 
@@ -117,7 +116,7 @@ capes.example.com {
 ```
 
 4. Start or reload Caddy. Run `capesadmin web start` and `capesadmin web status`. The plugin reads the new listener settings on start. A regular `capesadmin reload` leaves the running listener unchanged.
-5. Open `https://capes.example.com/admin` and sign in again. From a second device, check that `https://capes.example.com/creator` loads the editor. Run `/capes submit` in game and verify the address matches. Share the Creator Studio URL with players.
+5. Open `https://capes.example.com/admin` and sign in again. From a second device, check that `https://capes.example.com/creator` loads the editor. Choose **My designs → Link slot 1** in the wardrobe and verify the address matches. Share the Creator Studio URL with players.
 
 > [!NOTE]
 > `public_origin` is the external HTTPS address only. Leave out the trailing slash, paths and query strings. Once configured, staff session cookies require HTTPS. Use the public HTTPS address for staff sign-in.
@@ -153,7 +152,7 @@ The following values are the defaults on a new install.
 | The player sees “ask staff for the Creator Studio address” | `public_origin` is empty. Complete the [HTTPS setup](#share-the-app-with-players) before sending the address to remote players. |
 | Sign-in does not open automatically | Select **Admin sign in**. If `public_catalogue` is `false`, the signed-out catalogue request can fail before the dialog opens. |
 | “Unrecognized host” or cross-origin error | Check the external hostname, scheme and port against `public_origin`. Serve the app and API together through the same proxy. |
-| Submission code expired or invalid | Run `/capes submit` again. Enter only the newest code, keep it private and check that staff enabled submissions. |
+| Submission code expired or invalid | Open **My designs** and link the slot again. Enter only the newest code, keep it private and check that staff enabled submissions. |
 | A design is visible online but missing in game | Check **Enabled**, the player's access and explicit blocks. Reopen `/capes` after changes. Catalogue visibility alone grants no access. |
 | Staff see a conflict after saving | Refresh the catalogue and review the current entry before retrying. Another staff member may have changed it. |
 | Approval was interrupted | If the approved design is missing from the catalogue, use **Recover interrupted publication** on its submission. Review the returned pending entry before approving it again. |

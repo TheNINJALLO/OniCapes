@@ -1,6 +1,6 @@
 # Oni wardrobe integration for Bedrock 2259
 
-Oni Capes 0.10.1 uses Endstone 0.11.18's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
+Oni Capes 0.11.0 uses Endstone 0.11.18's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
 
 ## Open from a server interaction
 
@@ -11,10 +11,12 @@ An existing Endstone integration can call the following methods on the server th
 | [Main menu](wardrobe-menu.jpg) | `oni.wardrobe.open(player)` |
 | [Full gallery](wardrobe.jpg) | `oni.wardrobe.open(player, landing="gallery")` |
 | [Collections](wardrobe-collections.jpg) | `oni.wardrobe.open(player, landing="groups")` |
+| Progression | `oni.wardrobe.open(player, landing="progress")` |
+| Private slots | `oni.wardrobe.open(player, landing="designs")` |
 | [Search editor](wardrobe-search.jpg) | `oni.wardrobe.open(player, landing="search")` |
 | [Pre-filtered gallery](wardrobe-results.jpg) | `oni.wardrobe.open(player, query="winter")` |
 
-The [menu](../src/endstone_oni_capes/studio_menu.py) uses the player's available designs for every count and row. Empty groups are omitted. Back from a collection preserves the previous row and page. Back from an in-menu search highlights Search again. Browse capes restores the full selection while retaining the preview if possible. A caller-supplied query restricts the original token, so Back requests a fresh catalogue and token.
+The [menu](../src/endstone_oni_capes/studio_menu.py) uses the player's available designs for regular browsing. The built-in presenter keeps locked reward previews separate from the wearable snapshot. A locked ID never enters the selection token. [Event hooks](PROGRESSION.md#event-settings) let other plugins report server-verified results. Empty groups are omitted. Back from a collection preserves the previous row and page. Back from an in-menu search highlights Search again. Browse capes restores the full selection while retaining the preview if possible. A caller-supplied query restricts the original token, so Back requests a fresh catalogue and token.
 
 ## Device and controls
 

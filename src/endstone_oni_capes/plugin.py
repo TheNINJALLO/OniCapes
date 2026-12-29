@@ -16,19 +16,19 @@ import time
 
 from endstone import Player
 from endstone.command import Command, CommandSender
-from endstone.event import (event_handler, EventPriority, PacketSendEvent,
+from endstone.event import (event_handler, EventPriority, PacketSendEvent, BlockBreakEvent, BlockPlaceEvent,
                             PlayerJoinEvent, PlayerQuitEvent, PlayerRespawnEvent, PlayerSkinChangeEvent)
 from endstone.form import ActionForm, Button
 from endstone.plugin import Plugin
 
 from . import __version__
-from .catalogue import install_defaults, load_settings, load_catalogue, patch_options
+from .catalogue import install_defaults, load_settings, patch_options
 from .engine import CapeEngine
 from .protocol import PLAYER_LIST, PLAYER_SKIN, parse_list_packet
 from .runtime_compat import PROTOCOL
 from .runtime_compat import select_codec
 from .storage import Preferences, atomic_json
-from .management import CatalogueManager
+from .management import CatalogueManager, valid_id
 from .backend import Backend, install_backend_files, load_backend_config
 from . import admin_ui
 from .auth import StaffAuth
@@ -93,9 +93,11 @@ class OniCapes(Plugin):
             for message in migrations:
                 self.logger.info(message)
             self.settings = load_settings(self.root)
-            self.manager = CatalogueManager(self.root)
+            self.manager = CatalogueManager(self.root, enable_progression=True)
             self.logger.info(install_restricted_profile(self.manager))
-            self.capes = self.manager.live_capes()
+            self.capes = self.manager.wearables()
+            if self.manager.progress.config["enabled"]:
+                self.logger.info("Progression enabled. Kingdom starter set, active play rewards and private design slots.")
             self._preview_ids = {c["id"] for c in json.loads(files("endstone_oni_capes").joinpath("assets/catalogue.json").read_text())["capes"]}
             install_backend_files(self.root)
             try:
@@ -276,6 +278,7 @@ class OniCapes(Plugin):
         if not self._ready:
             return
         who = self._who(event.player)
+        self.manager.progress.forget(self._identity(event.player))
         self.wardrobe.invalidate(event.player)
         if self.studio:
             self.studio.forget(who)
@@ -426,7 +429,7 @@ class OniCapes(Plugin):
             return
         self._access_ticks = 0
         if changed:
-            self.capes = self.manager.live_capes()
+            self.capes = self.manager.wearables()
             self._management_revision = revision
             if self.publisher:
                 self.publisher.request()
@@ -657,10 +660,10 @@ class OniCapes(Plugin):
     def _reload(self, sender):
         try:
             settings = load_settings(self.root)
-            capes = load_catalogue(self.root)
             preferences = Preferences(self.root / "players.json")
             compatibility = Preferences(self.root / "compatibility.json")
             self.manager.reload()
+            capes = self.manager.wearables()
         except (OSError, ValueError) as exc:
             self._tell(sender, f"Reload refused. Existing settings retained: {exc}")
             return
@@ -771,8 +774,10 @@ class OniCapes(Plugin):
         elif verb in ("", "wardrobe", "menu", "catalog", "catalogue", "category"):
             landing = {'catalog': 'gallery', 'catalogue': 'gallery', 'category': 'groups'}.get(verb, 'home')
             self._menu(sender, landing=landing)
-        elif verb == "submit":
+        elif verb in ("submit", "designs"):
             self._submission_code(sender)
+        elif verb == "progress":
+            self._menu(sender, landing="progress")
         elif verb == "inbox":
             self._inbox(sender)
         elif verb == "search":
@@ -822,6 +827,10 @@ class OniCapes(Plugin):
             self._tick_task.cancel()
         if not self._ready:
             return
+        try:
+            self.manager.progress.flush(force=True)
+        except (ValueError, OSError) as exc:
+            self.logger.error("Could not save progress during shutdown: " + str(exc))
         # Best effort during shutdown; restoring is not attempted after a codec fault.
         self.engine.paused = True
         if self._protocol_ok and not self.engine.fault:
@@ -839,48 +848,55 @@ class OniCapes(Plugin):
 
 
     def _submission_code(self, player):
+        self._menu(player, landing="designs")
+
+    def record_event(self, player, event):
+        """Increment active goals for a verified game event on the server thread."""
+        if not self._can_earn(player):
+            return False
+        self.manager.progress.action(self._identity(player), "event:" + valid_id(event))
+        return True
+
+    def award_goal(self, player, track, goal):
+        """Server-thread event bridge. Goals are numbered 1 through 3."""
         if not self._running or not player.has_permission("oni_capes.use"):
+            return False
+        if type(goal) is not int or goal not in (1, 2, 3) or track == "contest":
+            raise ValueError("Expected an event track and a goal numbered 1-3")
+        return self.manager.act("progress_award", {"player": self._identity(player),
+                                "track": track, "goal": goal}, actor="server:event")
+
+    def _can_earn(self, player):
+        return (self._running and self._protocol_ok and not self.engine.paused
+                and not self.engine.fault and player.has_permission("oni_capes.use")
+                and not (self.studio and self._who(player) in self.studio.rooms))
+
+    @event_handler(priority=EventPriority.MONITOR, ignore_cancelled=True)
+    def on_reward_break(self, event: BlockBreakEvent):
+        if self._can_earn(event.player):
+            self.manager.progress.action(self._identity(event.player),
+                                         "break:" + event.block.type.removeprefix("minecraft:"))
+
+    @event_handler(priority=EventPriority.MONITOR, ignore_cancelled=True)
+    def on_reward_place(self, event: BlockPlaceEvent):
+        if self._can_earn(event.player):
+            self.manager.progress.action(self._identity(event.player),
+                                         "place:" + event.block_placed_state.type.removeprefix("minecraft:"))
+
+    def _sample_progress(self, player):
+        who = self._identity(player)
+        progress = self.manager.progress
+        if not self._can_earn(player):
+            progress.forget(who)
             return
-        try:
-            config = load_backend_config(self.root)
-            if not config["player_submissions"]:
-                self._tell(player, "Online submissions are disabled. Send your template PNG to staff for review.")
-                return
-            if self._backend is None:
-                self._tell(player, "Creator service is not listening. Ask staff to check /capesadmin web status.")
-                return
-            code = self.manager.ticket(self._identity(player))
-            self._tell(player, "Creator Studio: " + (config["public_origin"] + "/creator" if config["public_origin"] else "ask staff for the Creator Studio address"))
-            self._tell(player, "Private one-use submission code: " + code + " | 8 characters, expires in 1 hour")
-            self._tell(player, "Do not share this code. Your upload stays pending until staff approve it; staff can approve it as creator-only or public. Approval messages arrive in game or in /capes inbox.")
-            owner = self._who(player)
-            used = False
-            address = config["public_origin"] + "/creator" if config["public_origin"] else "Ask staff for the Creator Studio address."
-            def consume(current):
-                nonlocal used
-                if used or self._who(current) != owner:
-                    return False
-                used = True
-                return True
-            def closed(current):
-                consume(current)
-            def submitted(current, index):
-                if not consume(current):
-                    return
-                if (self._running and current.has_permission("oni_capes.use") and
-                        type(index) is int and index == 1):
-                    self._menu(current)
-            send_code = lambda form: self._show_form(player, form)
-            send_code(ActionForm(title="TK | Your creator code", content=(
-                "Private one-use code\n\n" + code + "\n\n" + address +
-                "\n\nType these 8 characters on your phone or computer.\n"
-                "Uppercase or lowercase is fine; the dash is optional.\n"
-                "Valid for 1 hour. A new code replaces the previous one.\n"
-                "Your artwork still needs staff approval."),
-                buttons=[Button(text="Done"), Button(text="Back to cape categories")],
-                on_submit=submitted, on_close=closed))
-        except (OSError, ValueError) as exc:
-            self._tell(player, "Could not issue submission code: " + str(exc))
+        loc = player.location
+        position = (player.dimension.type.value, loc.x, loc.z, loc.y)
+        grounded = player.is_on_ground
+        ice = False
+        if grounded and any(row[1] == "ice" for key in progress.active() for row in progress.objectives(key)):
+            block = player.dimension.get_block_at(math.floor(loc.x), math.floor(loc.y-.1), math.floor(loc.z))
+            ice = block.type in ("minecraft:ice", "minecraft:blue_ice", "minecraft:packed_ice", "minecraft:frosted_ice")
+        progress.sample(who, position, grounded, ice)
 
     def _manage(self, sender, op, data):
         if not self._running or not sender.has_permission("oni_capes.admin"):
@@ -907,12 +923,29 @@ class OniCapes(Plugin):
             else:
                 self._tell(sender, ", ".join(self.capes))
             return True
-        recognized = {"access", "enable", "disable", "show", "hide", "grant", "revoke", "deny", "undeny",
+        recognized = {"progress", "access", "enable", "disable", "show", "hide", "grant", "revoke", "deny", "undeny",
                       "group", "groups", "import", "approve", "reject", "recover", "queue", "audit", "web", "pack", "staff", "base", "help"}
         if verb not in recognized:
             return False
         try:
-            if verb == "base":
+            if verb == "progress":
+                from .progression import EVENTS
+                if len(parts) == 1 or parts[1] == "list":
+                    self._tell(sender, "Active rewards: " + ", ".join(sorted(self.manager.progress.active())))
+                    self._tell(sender, "All events: " + ", ".join(sorted(EVENTS)))
+                elif parts[1] == "status" and len(parts) >= 3:
+                    who = self.manager.resolve(" ".join(parts[2:]))
+                    self._tell(sender, str(self.manager.progress.status(who)))
+                elif parts[1] == "contest" and len(parts) >= 3:
+                    self._manage(sender, "progress_award", {"track": "contest", "player": " ".join(parts[2:])})
+                elif parts[1] == "complete" and len(parts) >= 4:
+                    self._manage(sender, "progress_award", {"track": parts[2], "player": " ".join(parts[3:])})
+                elif parts[1] == "goal" and len(parts) >= 5 and parts[3] in ("1", "2", "3"):
+                    self._manage(sender, "progress_award", {"track": parts[2], "goal": int(parts[3]),
+                                                         "player": " ".join(parts[4:])})
+                else:
+                    raise ValueError("progress list | status <player> | contest <player> | goal <track> <1-3> <player> | complete <track> <player>")
+            elif verb == "base":
                 if not sender.has_permission("oni_capes.admin"):
                     raise ValueError("Admin permission is required")
                 action = parts[1].lower() if len(parts) > 1 else "status"
@@ -949,6 +982,8 @@ class OniCapes(Plugin):
                     raise ValueError("group create <id> [name] | group add/remove <id> <player>")
             elif verb == "import" and len(parts) >= 2:
                 self._manage(sender, "import", {"filename": parts[1], "metadata": {"name": " ".join(parts[2:]) or parts[1][:-4]}})
+            elif verb == "approve" and len(parts) == 2:
+                self._manage(sender, "approve", {"submission": parts[1]})
             elif verb == "approve" and 3 <= len(parts) <= 5:
                 if len(parts) == 5 and parts[4] not in ("author", "noauthor"):
                     raise ValueError("approval author option must be author or noauthor")
@@ -1045,8 +1080,17 @@ class OniCapes(Plugin):
                 (self.logger.warning if status["state"] in ("error", "needs_attention") else self.logger.info)(message)
         with self.manager.lock:
             pending = {sid for sid,s in self.manager.state["submissions"].items() if s["status"] == "pending"}
+        try:
+            self.manager.progress.flush()
+        except (OSError, ValueError) as exc:
+            self.logger.error("Progress checkpoint failed. Retrying in one minute. " + str(exc))
         active_staff = set()
         for player in self.server.online_players:
+            try:
+                if self.manager.progress.config['enabled']:
+                    self._sample_progress(player)
+            except (ValueError, RuntimeError, AttributeError) as exc:
+                self.logger.warning("Cape progress sample skipped: " + str(exc))
             who = self._identity(player)
             acknowledged = self._notice_ack_queue.setdefault(who, set())
             for nid,note in self.manager.notices(who)[:5]:

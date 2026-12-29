@@ -38,7 +38,7 @@ def access_blocker(p, player, key: str) -> Blocker | None:
                        'Staff explicitly blocked your access to this cape. Ask staff to review the block.')
     if not p._allowed(player, cape):
         return Blocker('cape_locked', 'Access required',
-                       'This cape is locked for your account. Ask staff for base access or a grant for this specific cape.')
+                       'This cape is locked for your account. Check Progression in the wardrobe or ask staff about access.')
     return None
 
 

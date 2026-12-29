@@ -9,7 +9,7 @@ Use the leading `/` in Minecraft. Omit it in the server console. Replace `<requi
 | `/capes` or `/cape` | Players with `oni_capes.use`. Everyone has it by default. |
 | `/capesadmin` | The server console and players with `oni_capes.admin`. Operators have it by default. |
 
-Players get the wardrobe and the 300 bundled capes by default. The website has [separate staff accounts](docs/WEB_APP.md#staff-accounts). Custom designs have their own access rules.
+Players start with the wardrobe, five Kingdom capes and one private design slot. The website has [separate staff accounts](docs/WEB_APP.md#staff-accounts). Custom designs have their own access rules.
 
 ## Player commands
 
@@ -21,14 +21,15 @@ Start with **`/capes`**. Use the [wardrobe controls](README.md#controls) to brow
 | `/capes catalog`, `/capes catalogue` | Go straight to the gallery. |
 | `/capes category` | Browse collections by theme. |
 | `/capes search` | Open the private sign editor. Close a blank sign to cancel. |
-| `/capes search <words>` | Jump to matching designs, such as `/capes search winter`. |
+| `/capes search <words>` | Jump to matching designs, such as `/capes search kingdom`. |
 | `/capes list` | Print the IDs you can wear. |
-| `/capes set <id>`, `/capes <id>` | Save and equip a cape, for example `/capes set oni_shadow`. |
+| `/capes set <id>`, `/capes <id>` | Save and equip a cape, for example `/capes set tk_royal_standard`. |
 | `/capes random` | Choose a random cape you can wear. |
 | `/capes none`, `/capes hide` | Hide your cape on this server, including your own cape. |
 | `/capes original`, `/capes reset`, `/capes off` | Clear the server selection and restore your original appearance. |
 | `/capes refresh` | Reapply your saved selection. The selection cooldown still applies. |
-| `/capes submit` | Get a private, single-use [Creator Studio code](docs/WEB_APP.md#create-and-submit-a-cape). A new code replaces the old one and lasts one hour. |
+| `/capes progress` | Open Progression to check goals and rewards. |
+| `/capes designs`, `/capes submit` | Open **My designs** and select a slot for a [one-use creator code](docs/WEB_APP.md#create-and-submit-a-cape). |
 | `/capes inbox` | Read up to 20 recent review messages, including those already delivered. |
 | `/capes status` | Check your selection, appearance and compatibility mode. |
 | `/capes wardrobe status`, `/capes wardrobe check` | Also check the wardrobe registration, camera, platform and active controls. |
@@ -58,7 +59,7 @@ Return to the default with `/capes compat auto`. Use `/capes original` to restor
 
 ## Access and groups
 
-Everyone starts with the bundled collection, including returning players. After a player joins, replace `River` with their name and check their access in the server console.
+The base group provides access to the five Kingdom capes and earned rewards. Operators retain bundled access. After a player joins, replace `River` with their name and check their access in the server console.
 
 ```text
 capesadmin base status River
@@ -97,6 +98,20 @@ After approving a custom design as `moonrise`, give a group access to it. This r
 /capesadmin groups moonrise winter_winners
 ```
 
+## Progression
+
+Players can use the wardrobe menu for all progression and creator actions after opening `/capes`. The controls below are for staff and server integrations. A goal or contest award counts once. Awards persist across restarts and can be made outside the event calendar.
+
+| Staff command | Effect |
+| --- | --- |
+| `/capesadmin progress list` | Show all event IDs and the active rotation. |
+| `/capesadmin progress status <player>` | Inspect active seconds, design slots, goals and earned collections. |
+| `/capesadmin progress goal <track> <1-3> <player>` | Complete one verified objective. |
+| `/capesadmin progress complete <track> <player>` | Complete all three goals for an event. |
+| `/capesadmin progress contest <player>` | Award the single bonus design slot. |
+
+For example, `capesadmin progress goal winter 3 River` completes River's third Winter goal. These actions are also available under **Player access** in the staff panel. [Set up events](docs/PROGRESSION.md#event-settings).
+
 ## Submissions
 
 A submission ID identifies an upload awaiting review. A cape ID identifies the published design. Use a new cape or group ID of 1–48 lowercase letters, digits or underscores, beginning with a letter or digit. Avoid command names.
@@ -107,12 +122,13 @@ For file imports, put the 64 × 32 PNG in `plugins/oni_capes/incoming/` before r
 | --- | --- |
 | `/capesadmin import <filename.png> [display name]` | Queue a PNG for review. Pass just the filename, without a path. |
 | `/capesadmin queue` | Open the review menu in game or print pending IDs and names in the console. |
+| `/capesadmin approve <submission>` | Approve a verified private slot. The server keeps it private and assigns its stable ID. |
 | `/capesadmin approve <submission> <id> [access] [author option]` | Publish under a new cape ID with the access choices below. |
 | `/capesadmin reject <submission> <reason>` | Decline a design and send the reason to its verified submitter. |
 | `/capesadmin recover <submission>` | Return an approved but unpublished entry to pending review after an interrupted write. Inspect it again before approving. |
 | `/capesadmin audit` | Print the five most recent management records. |
 
-Approval defaults to `restricted` and grants the specific cape to the verified submitter if present. Use `public` to allow everyone subject to blocks. Specify access before the optional `author` or `noauthor` argument. A file import has no verified submitter, so use `noauthor` and grant the cape manually if needed.
+For shared catalogue imports and pre-upgrade submissions, approval defaults to `restricted` and grants the specific cape to the verified submitter if present. Use `public` to allow everyone subject to blocks. Specify access before the optional `author` or `noauthor` argument. A file import has no verified submitter, so use `noauthor` and grant the cape manually if needed.
 
 ```text
 /capesadmin import moonrise.png "Moonrise"

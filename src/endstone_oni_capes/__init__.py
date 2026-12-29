@@ -1,5 +1,5 @@
 """Oni Capes. The lazy entry point keeps protocol tools usable without Endstone."""
-__version__ = "0.10.1"
+__version__ = "0.11.0"
 
 
 def __getattr__(name):

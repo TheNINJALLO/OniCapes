@@ -1,1 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TK | Cape Creator Studio</title><link rel="stylesheet" href="style.css"><script defer src="creator.js"></script></head><body><header><div class="eyebrow">The Kingdom / TK</div><h1>Cape Creator Studio</h1><p>Paint a design, export its texture, and send it to staff for review.</p><div class="row"><a class="button" href="./">Catalogue</a><a class="button" href="template.png" download="TK_Cape_Blank_64x32.png">Blank PNG template</a><a class="button" href="uv-guide.svg" target="_blank" rel="noopener">UV layout guide</a></div></header><main><p class="notice">Run /capes submit in game for your private one-use code. Submission sends your PNG to the staff queue, not directly into the catalogue. Approved designs are published automatically and a review notice is saved for your next in-game session. Export your work before closing this editor.</p><p id="status" role="status" aria-live="polite"></p><div class="notice">Your artwork stays in this browser until you press Submit. An upload is not approval. On approval, staff normally grant this one design to its verified creator; staff can change that access choice. Export your work before closing this page.</div><div class="studio"><section class="panel stack"><h2>Pixel workspace</h2><div class="row"><label>Surface<select id="surface"><option value="outer">Face A / outer design</option><option value="inner">Face B / inner design</option><option value="left">Left edge</option><option value="right">Right edge</option><option value="top">Top edge</option><option value="bottom">Bottom edge</option><option value="atlas">Whole 64 x 32 texture</option></select></label><label>Tool<select id="tool"><option value="pen">Pencil</option><option value="erase">Eraser</option><option value="fill">Flood fill</option><option value="pick">Colour picker</option></select></label><label>Colour<input type="color" id="color" value="#dec48c"></label><label class="check"><input id="grid" type="checkbox" checked>Grid</label></div><canvas id="editor" class="pixelcanvas" aria-label="Pixel painting surface"></canvas><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="fillSurface">Fill surface</button><button id="copyFace">Copy outer to inner</button><button id="edges">Match thin edges to outer</button><button id="clear" class="danger">Clear texture</button></div><label>Import a 64 x 32 PNG<input id="import" type="file" accept="image/png"></label><p class="tip">Each broad face is 10 x 16 pixels. Keep the image at 64 x 32. Grid lines and labels are editor-only and are never exported. Unused texture space can remain transparent.</p></section><section class="panel stack"><h2>Texture preview</h2><canvas id="preview" class="faces" width="22" height="16"></canvas><p class="tip">Face A and Face B, shown without smoothing. These are texture previews, not an in-game 3D render.</p><canvas id="atlas" class="atlascanvas" width="64" height="32"></canvas><label>Cape name<input id="name" maxlength="80" placeholder="My TK design"></label><label>Creator credit<input id="author" maxlength="80" placeholder="Your credited name"></label><label>Description<textarea id="description" maxlength="400" placeholder="Describe the artwork for reviewers"></textarea></label><button id="export" class="primary">Export wearable PNG</button><hr><h2>Send for approval</h2><p class="tip">On the server, run /capes submit for an 8-character private code, such as AB7K-9M3Q. Type it from any device; case and the dash do not matter. It expires after one hour. You may have up to three pending submissions.</p><label>Private submission code<input id="code" type="text" maxlength="16" placeholder="AB7K-9M3Q" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Eight-character private submission code"></label><label class="check"><input id="rights" type="checkbox">I created this artwork or have permission to submit it, and staff may use it on The Kingdom.</label><button id="submit" class="primary">Submit to the approval queue</button><p id="offline" class="tip" hidden>Offline mode: export the PNG and send it to staff. Online submissions require the server-hosted Creator Studio.</p></section></div><footer>Use your own artwork. Do not impersonate official Minecraft cape rewards. The template contains no official logos or reward designs. Oni Capes 0.6.3 testing build.</footer></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111c">
+  <title>Cape builder · Oni Capes</title>
+  <link rel="stylesheet" href="creator.css">
+  <script defer src="icons.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="creator.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 22 22" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#ffca73" d="M0 1h2v2h2v2h4v3H3V6H1V4H0ZM22 1h-2v2h-2v2h-4v3h5V6h2V4h1Z"/>
+          <path fill="#f38069" d="M7 4h8v2h3v9h-3v3h-2v2H9v-2H7v-3H4V6h3Z"/>
+          <path fill="#141e2e" d="M5 8h3v1h2v2H6v-1H5ZM17 8h-3v1h-2v2h4v-1h1ZM7 14h2v-1h4v1h2v2H7Z"/>
+          <path fill="#fff2cd" d="M7 13h2v3H7ZM13 13h2v3h-2Z"/>
+        </svg>
+        <span><b>ONI</b> CAPES</span>
+      </div>
+      <a href="./">Catalogue</a>
+    </div>
+  </header>
+  <main id="main" class="wrap"></main>
+  <footer class="wrap">
+    <a href="advanced" target="_blank" rel="noopener">Advanced editor</a>
+    <a href="template.png" download="TK_Cape_Blank_64x32.png">PNG template</a>
+    <a href="uv-guide.svg" target="_blank" rel="noopener">Texture guide</a>
+  </footer>
+  <dialog id="pop" aria-labelledby="popTitle"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="file" accept="image/png" hidden>
+</body>
+</html>

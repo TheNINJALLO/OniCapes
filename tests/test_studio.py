@@ -576,3 +576,77 @@ def test_no_resources_no_preview_no_form(game):
     game.command()
     assert not game.a.sent and not game.studio.rooms
     assert len(game.a.messages) == 2
+
+
+def test_rewards_menu_controller_preview_link_and_one_use_selection(game, tmp_path):
+    from endstone_oni_capes.catalogue import install_defaults
+    from endstone_oni_capes.access_profile import install_restricted_profile
+    from endstone_oni_capes.management import CatalogueManager
+    from endstone_oni_capes.progression import PACKS
+
+    install_defaults(tmp_path)
+    game.manager = m = CatalogueManager(tmp_path, enable_progression=True)
+    install_restricted_profile(m)
+    game.capes = m.wearables()
+    who = 'xuid:123'
+    game._identity = lambda _: who
+    game._allowed = lambda player, cape: m.allowed(who, cape, lambda _: False)
+    game._backend = NS(config={'player_submissions': True, 'public_origin': 'https://example.test'})
+    game.a.device_os = 'PlayStation'
+    game.command()
+    game.draw()
+    room = game.studio.rooms[game.a.unique_id]
+    assert len(room.menu.library.entries) == 5
+    assert len(room.menu.locked) == 295
+    assert all(e.id not in room.menu.locked for e in room.menu.search('winter'))
+    assert not set(game.wardrobe._sessions[game.a.unique_id].digests).intersection(room.menu.locked)
+
+    def open_row(label):
+        assert not room.menu.gallery
+        for _ in range(len(room.menu.page.rows)):
+            if room.menu.page.rows[room.menu.page.focus].title == label:
+                game.key(60, mode=3)
+                game.receive(144, input_packet(mode=3))
+                game.draw()
+                return
+            game.slot((room.menu.page.focus+1) % 9+1)
+        pytest.fail(label)
+
+    def back():
+        game.key(63, mode=3)
+        game.receive(144, input_packet(mode=3))
+        game.draw()
+
+    for label in ['Progression', 'Seasons', 'Winter', 'Preview capes']:
+        open_row(label)
+    assert room.menu.gallery and room.selected.id in PACKS["winter"].ids
+    game.key(60, mode=3)
+    game._select.assert_not_called()
+    assert not room.menu.gallery and room.menu.page.kind == 'goals'
+    game.receive(144, input_packet(mode=3))
+    for _ in range(3):
+        back()
+    open_row('My designs')
+    open_row('Link slot 1')
+    assert room.menu.page.kind == 'code'
+    code, address, _ = room.menu.page.info
+    assert address == 'example.test/creator'
+    assert m.link_creator(code)['selected'] == 1
+    assert not game.a.packets(100)
+    assert not any(code in text for text in game.a.messages)
+    back()
+    back()
+    back()
+    assert not game.studio.rooms
+
+    m.act('progress_award', {'player': who, 'track': 'winter'})
+    game.command()
+    game.draw()
+    room = game.studio.rooms[game.a.unique_id]
+    for label in ['Progression', 'New rewards', 'Winter']:
+        open_row(label)
+    assert room.menu.page.kind == 'reward'
+    assert not m.progress.unread(who)
+    open_row('Choose a cape')
+    game.key(60, mode=3)
+    game._select.assert_called_once_with(game.a, PACKS['winter'].ids[0])
