@@ -1,68 +1,128 @@
-# Oni Capes
+<p align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="Oni Capes — a 3D wardrobe for Minecraft Bedrock">
+</p>
 
-Oni Capes is an Endstone plugin for Minecraft Bedrock. Players can try on 300 original cape designs in a private 3D wardrobe, turn their character to check the fit and save a favorite on the server.
+<p align="center">
+  <a href="https://github.com/TheNINJALLO/OniCapes/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/TheNINJALLO/OniCapes?style=for-the-badge&amp;label=Release&amp;color=ffcb71"></a>
+  <a href="https://github.com/TheNINJALLO/OniCapes/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/TheNINJALLO/OniCapes/total?style=for-the-badge&amp;color=61c9b2"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-8ba7cf?style=for-the-badge"></a>
+</p>
 
-**Version 0.10.0** runs on Endstone 0.11.18 with Bedrock Dedicated Server 1.26.71.1 (protocol 2259).
+<p align="center">
+  <img alt="Endstone 0.11.18" src="https://img.shields.io/badge/Endstone-0.11.18-52b7a8?style=flat-square">
+  <img alt="BDS 1.26.71.1" src="https://img.shields.io/badge/BDS-1.26.71.1-63b8ff?style=flat-square">
+  <img alt="Bedrock protocol 2259" src="https://img.shields.io/badge/Protocol-2259-9c98e3?style=flat-square">
+  <img alt="300 bundled capes" src="https://img.shields.io/badge/Bundled%20capes-300-ff9074?style=flat-square">
+</p>
 
-[Download the plugin](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/endstone_oni_capes-0.10.0-py3-none-any.whl) · [Installation](#install) · [Release notes and checksums](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.10.0)
+<p align="center">
+  <strong>Try on a cape, turn your character and save your favorite on the server.</strong><br>
+  Oni Capes gives Bedrock players a private wardrobe and lets staff review designs made by the community.
+</p>
 
-## Player guide
+<p align="center">
+  <a href="#install">Install</a> &bull;
+  <a href="#player-guide">Player guide</a> &bull;
+  <a href="#controls">Controls</a> &bull;
+  <a href="COMMANDS.md">Commands</a> &bull;
+  <a href="docs/WEB_APP.md">Web app</a> &bull;
+  <a href="docs/studio.md">Developer API</a>
+</p>
 
-[Video walkthrough (MP4, 1 min 56 sec)](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.mp4) · [English captions (SRT)](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.srt)
+<p align="center">
+  <a href="docs/wardrobe-menu.jpg"><img src="docs/wardrobe-menu.jpg" width="48%" alt="The private wardrobe with Browse capes, Search, Collections and Exit"></a>
+  <a href="docs/wardrobe-results.jpg"><img src="docs/wardrobe-results.jpg" width="48%" alt="Search results for winter with Winter Pine previewed on the player"></a>
+</p>
 
-The walkthrough shows the Windows client in game. Skip to 0:55 for sign search, 1:14 for equipping a cape, 1:32 for the controller guide or 1:42 for touch controls.
-
-Run `/capes` or `/cape` on dry ground. **Browse capes**, **Search**, **Collections** and **Exit** share the same private 3D wardrobe. A player can search, clear a filter, change collections and equip without entering another command.
-
-![Oni Capes wardrobe menu in Minecraft for Windows](docs/wardrobe-menu.jpg)
-
-## Find a cape
-
-1. Highlight **Search** and open it. On PC press **2**, then **Space**.
-2. Type a name or theme such as `winter` on the blank sign. Use the normal game text keyboard. Close the editor to search, using **Esc** on Windows. Leave the sign blank to cancel.
-3. The gallery shows only eligible matches. Browse to preview on your own model. Use Equip to save or Back to return to the menu. **Browse capes** clears the filter. **Collections** also lets you explore by theme and subcategory without typing.
-
-Search uses Bedrock's sign editor on an empty space visible only to that player. No text goes into chat or a server command. The plugin reads the front of that temporary sign, then restores the real block display. The search matches names, IDs, descriptions, categories, creators and collection groups. A sign is limited by the game's line widths. If no matches are found, Search stays highlighted so you can try again.
-
-[Sign search](docs/wardrobe-search.jpg) · [Search results](docs/wardrobe-results.jpg) · [Gallery](docs/wardrobe.jpg) · [Turned preview](docs/wardrobe-turn.jpg) · [Cape equipped in third person](docs/wardrobe-equipped.jpg)
-
-## Controls
-
-The badge shows the reported platform and current input. A PC with a gamepad uses controller hints. Switching back to a mouse or to touch updates the controls while the wardrobe is open.
-
-| Action | Keyboard and mouse | Controller | Touch |
-| --- | --- | --- | --- |
-| Move or browse | Wheel or numbered hotbar keys | Cycle hotbar left or right | Tap hotbar slot 1 or 2 |
-| Open highlighted row | Space or left click | Jump or attack | Tap slot 3 |
-| Turn preview | Left click | Attack | Tap slot 6 or use attack |
-| Equip preview and leave | Space | Jump | Tap slot 3 |
-| Back, or exit from home | Shift | Sneak | Tap slot 4 |
-
-The numbers refer to hotbar positions. On touch, slot 5 is the neutral position between taps. The display is a map wall, so aim and pointer position do not select a row. Scroll across the ends of the page to continue. A gold check marks the saved cape. Back cancels a preview without saving. Minecraft's Escape key outside the text editor opens the pause menu. Resume and use Back or `/capes close` to leave.
-
-The server keeps simulating the player. Damage or teleporting interrupts the preview. The hotbar selection temporarily follows the controls and is restored on exit. The plugin never replaces inventory items. A session ends after two minutes without activity.
-
-Existing command shortcuts remain available, including `/capes wardrobe status`, `/capes list`, `/capes set <id>`, `/capes none` and `/capes original`. Access checks, staff grants and denies still apply.
+<p align="center">
+  <a href="https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.mp4"><strong>Watch the walkthrough</strong> (MP4, 1m 56s)</a> &bull;
+  <a href="https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/Oni-Capes-How-To.srt">English captions</a>
+</p>
 
 ## Install
 
-1. Use Endstone 0.11.18 with BDS 1.26.71.1, protocol 2259. Stop the server and back up the world and `plugins/oni_capes`.
-2. Move any older Oni Capes wheel out of `plugins`. Copy [endstone_oni_capes-0.10.0-py3-none-any.whl](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/endstone_oni_capes-0.10.0-py3-none-any.whl) into `plugins`. Keep the existing data directory.
-3. Restart and reconnect. The camera presets arrive during login. If the camera is busy, finish the other sequence and try again.
-4. Open `/capes` as a player with access. The 300 bundled designs fill 34 gallery pages when all are allowed. If no capes are permitted, the plugin explains this in chat.
+Oni Capes **v0.10.0** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
 
-The wardrobe uses no JSON UI override, DDUI panel, ActionForm or ModalForm. It leaves the public Dressing Room and store alone. Separate staff, creator and compatibility tools keep their original forms. The optional artwork publisher creates a texture-only pack. The wardrobe reads cape pixels directly.
+[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/endstone_oni_capes-0.10.0-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.10.0/OniCapes-0.10.0.zip) · [Release notes and checksums](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.10.0)
 
-**Upgrading from the retired 0.8.0 UI test only.** Set `enabled` to true in `plugins/oni_capes/cape-images.json` during migration. Run `capesadmin pack sync` and `capesadmin pack status`. Verify `published` and `contains_ui_overrides` false. Resolve any pack ownership errors. Previous owned files are backed up under `plugins/oni_capes/cape-image-backups`. Restart and reconnect, then verify `legacy_ui_at_startup` is false. You can disable publishing again after migration.
+1. Stop the server. Back up your world and any existing `plugins/oni_capes/` directory.
+2. Move older Oni Capes wheels out of `plugins/`. Copy the downloaded `.whl` into `plugins/` or extract the wheel from the ZIP's `plugins/` folder. Keep one copy.
+3. Start the server. On a fresh install, the console should report `Oni Capes 0.10.0: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
+4. Have the player join once. Replace `River` with their exact name and run these commands in the **server console**.
 
-## Scope and development
+```text
+capesadmin base grant River
+capesadmin base status River
+```
 
-Live device testing used Minecraft for Windows 26.71 and one player. The Linux server archive was inspected statically. Touch, controller, console, simultaneous players, other camera plugins and unusual aspect ratios need physical device or deployment testing. The stage requires nearby clear air. Character Creator and Marketplace outfits still depend on the client resolving those assets.
+> [!IMPORTANT]
+> The 300 bundled designs start **restricted**. Operators can try them immediately. A base grant lets a regular player wear the bundled collection. Custom submissions have separate access rules. Staff can also [grant capes in the web app](docs/WEB_APP.md#give-a-player-access).
 
-[Packet hooks and ABI](docs/studio.md) · [Native Dressing Room investigation](docs/ui-abi.md)
+## Player guide
+
+Stand on dry ground with clear space nearby and run `/capes` or `/cape`. From here you can browse, search and equip entirely within the wardrobe.
+
+1. Choose **Browse capes** for the gallery or **Collections** to explore by theme.
+2. Select **Search** and type a name, theme or creator on the sign. Try `winter`. Close the editor to search, or leave it blank to cancel. Only you see the sign. Your search stays out of chat.
+3. Move through the results to preview each cape. **Turn** rotates your character. **Equip** saves the selection and exits. A gold check marks your saved cape.
+4. Use **Back** to leave a preview without saving. **Browse capes** clears the filter. Use **Exit** from the main menu to return to the game.
+
+[Sign editor](docs/wardrobe-search.jpg) · [Collections](docs/wardrobe-collections.jpg) · [Gallery](docs/wardrobe.jpg) · [Turned preview](docs/wardrobe-turn.jpg) · [Equipped cape](docs/wardrobe-equipped.jpg)
+
+**Video chapters** · 0:55 Sign search · 1:14 Equip · 1:32 Controller · 1:42 Touch
+
+## Controls
+
+The badge shows your platform and active input. Connect a controller on PC and the hints switch to controller actions. Select the highlighted row with the controls below. The on-screen map does not track the mouse pointer.
+
+| Action | PC | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Browse | Wheel or keys 1–9 | Cycle hotbar left or right | Tap slot 1 or 2 |
+| Open row | Space or left click | Jump or attack | Tap slot 3 |
+| Turn | Left click | Attack | Tap slot 6 or attack |
+| Equip | Space | Jump | Tap slot 3 |
+| Back or exit | Shift | Sneak | Tap slot 4 |
+
+Touch controls return to slot 5 between taps. Your items stay in place and the original hotbar slot returns on exit. **Esc** closes the sign editor on Windows. Elsewhere it pauses the game. Resume and use **Back** or `/capes close`.
+
+Your character stays in the world. Damage, a teleport or two minutes of inactivity can end the preview. If another plugin is using the camera, finish that sequence first.
+
+## Commands and web app
+
+| I want to… | Start here |
+| --- | --- |
+| See available IDs, hide a cape or restore my original | [Player commands](COMMANDS.md#player-commands) |
+| Give a player one cape or a whole collection | [Access and groups](COMMANDS.md#access-and-groups) |
+| Open the website and create staff accounts | [Web app setup](docs/WEB_APP.md#first-login) |
+| Paint a cape and send it to staff | [Creator Studio](docs/WEB_APP.md#create-and-submit-a-cape) |
+| Review a design and decide who can wear it | [Submission review](docs/WEB_APP.md#review-a-submission) |
+| Check the server, camera or web service | [Administration](COMMANDS.md#administration) |
+
+The web app starts with the plugin. On the server machine, open `http://127.0.0.1:8100/admin`. For players on other devices, follow the [HTTPS setup](docs/WEB_APP.md#share-the-app-with-players).
+
+## Compatibility
+
+Windows 26.71 was tested in game. Players have also confirmed the wardrobe works on **PlayStation and Xbox**. Physical testing on Switch, Android and iOS is still pending. Character Creator and Marketplace outfits depend on the client loading their assets.
+
+The wardrobe uses private maps, a camera and a preview actor. It leaves the Dressing Room and store untouched and requires no JSON UI override, DDUI, ActionForm or ModalForm. Separate staff, submission and compatibility tools use forms. The optional texture pack provides artwork for those tools. The wardrobe reads the cape pixels directly. Saved choices apply on this server only.
+
+<details>
+<summary>Upgrading from the retired 0.8.0 UI test</summary>
+
+Set `enabled` to `true` in `plugins/oni_capes/cape-images.json` during migration. Run `capesadmin pack sync` and `capesadmin pack status`. Verify the state is `published` and `contains_ui_overrides` is `false`. Resolve any pack ownership errors. The plugin backs up its previous files under `plugins/oni_capes/cape-image-backups/`. Restart, reconnect and verify `legacy_ui_at_startup` is `false`. You can then disable publishing again.
+
+</details>
+
+## Development
+
+[Open the wardrobe from another plugin](docs/studio.md#open-from-a-server-interaction) · [Packet hooks and ABI](docs/studio.md) · [Native Dressing Room investigation](docs/ui-abi.md) · [Test coverage](docs/studio.md#verification)
+
+Run these commands from the repository root in a Python virtual environment.
 
 ```sh
 python -m pip install -e ".[test]" build
 python -m pytest -q
 python -m build --wheel
 ```
+
+[MIT license](LICENSE) · [Report an issue](https://github.com/TheNINJALLO/OniCapes/issues)
