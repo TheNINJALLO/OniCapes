@@ -40,7 +40,7 @@ One submission per slot may be pending, up to three per player at once. Players 
 
 ## Install and upgrade
 
-Back up the complete `plugins/oni_capes/` directory with the server stopped. Replace the old wheel and keep one version in `plugins/`. On its first startup v0.11.0 writes `progression.json` and `progress.json`. Allow the server to finish starting before editing either file.
+Back up the complete `plugins/oni_capes/` directory with the server stopped. Replace the old wheel and keep one version in `plugins/`. Version 0.11.1 keeps the v0.11.0 progression files. A fresh install creates `progression.json` and `progress.json`. Allow the server to finish starting before editing either file.
 
 - New and returning players start with the Kingdom set. Existing direct grants, extra groups, explicit blocks and disabled designs keep their effect. A previously saved bundled cape is retained for that player, even if its event has not run yet. Previously available unsaved designs now follow progression. Old approvals and pending uploads keep their original review workflow.
 - `base_capes` membership makes a linked design eligible for progression. Removing a player from that group removes this access route, while other grants remain. Staff can make an exception for a single ID with `capesadmin grant`. Existing operators retain access to all eligible bundled IDs. Test player progression with a regular account.

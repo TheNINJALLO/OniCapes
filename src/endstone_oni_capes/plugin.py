@@ -25,8 +25,7 @@ from . import __version__
 from .catalogue import install_defaults, load_settings, patch_options
 from .engine import CapeEngine
 from .protocol import PLAYER_LIST, PLAYER_SKIN, parse_list_packet
-from .runtime_compat import PROTOCOL
-from .runtime_compat import select_codec
+from .runtime_compat import API_VERSION, PROTOCOL, TARGET_ENDSTONE, TARGET_MINECRAFT, runtime_info, select_codec
 from .storage import Preferences, atomic_json
 from .management import CatalogueManager, valid_id
 from .backend import Backend, install_backend_files, load_backend_config
@@ -34,7 +33,6 @@ from . import admin_ui
 from .auth import StaffAuth
 from .pack_retirement import PackFreeMode
 from .cape_images import CapeImages
-from .runtime_compat import runtime_info
 from .native_forms import NativeForms
 from .access_profile import BASE_GROUP, install_restricted_profile, summary as base_summary
 from .cape_status import selection_blocker
@@ -44,7 +42,7 @@ from .studio import Studio
 
 
 class OniCapes(Plugin):
-    api_version = "0.11"
+    api_version = API_VERSION
     commands = {
         "capes": {
             "description": "Choose a server cape, hide it or restore your own.",
@@ -143,12 +141,12 @@ class OniCapes(Plugin):
                 self.logger.warning("Old Oni UI loaded. Check capesadmin pack status and restart after texture-only sync.")
             if self.publisher and self.publisher.snapshot().get("cleanup_state") == "needs_attention":
                 self.logger.warning("Legacy cape pack cleanup: " + self.publisher.snapshot().get("error", ""))
-            self.logger.info(f"BDS {self.server.minecraft_version}; protocol {self._protocol}; selected codec {self._codec_protocol}. Target Endstone 0.11.18 (API 0.11).")
+            self.logger.info(f"BDS {self.server.minecraft_version}; protocol {self._protocol}; selected codec {self._codec_protocol}. Target Endstone {TARGET_ENDSTONE} (API {API_VERSION}).")
             if not self._protocol_ok:
                 self.logger.error("UNSUPPORTED PROTOCOL: appearance capture and packet writes are disabled. "
-                                  "Use capesadmin status/report. This build targets BDS 1.26.71, protocol 2259 and Endstone 0.11.18.")
-            elif self._codec_protocol == 2259:
-                self.logger.info("Appearance codec 2259 enabled. Malformed packets still trip the safety stop.")
+                                  f"Use capesadmin status/report. This build targets BDS {TARGET_MINECRAFT}, protocol {PROTOCOL} and Endstone {TARGET_ENDSTONE}.")
+            elif self._codec_protocol == PROTOCOL:
+                self.logger.info(f"Appearance codec {PROTOCOL} enabled. Malformed packets still trip the safety stop.")
             elif self._codec_protocol == 2225:
                 self.logger.warning("EXPERIMENTAL PROTOCOL 2225: disposable staging opt-in; live appearance compatibility is unverified.")
             else:
@@ -341,7 +339,7 @@ class OniCapes(Plugin):
 
     @event_handler(priority=EventPriority.MONITOR, ignore_cancelled=True)
     def on_list_visibility(self, event: PacketSendEvent):
-        # Endstone 0.11.18 has no Player.can_see. Use only player-list
+        # Endstone has no Player.can_see. Use only player-list
         # membership actually sent to this recipient. No extra server calls.
         if (not self._ready or not self._protocol_ok or self.engine.fault
                 or event.packet_id != PLAYER_LIST or getattr(event, "is_cancelled", False)):
@@ -628,7 +626,7 @@ class OniCapes(Plugin):
 
     def _report(self, sender):
         report = {
-            "plugin": "Oni Capes", "version": __version__, "build_type": "test",
+            "plugin": "Oni Capes", "version": __version__, "build_type": "release",
             "utc": datetime.now(timezone.utc).isoformat(),
             "minecraft_version": str(self.server.minecraft_version),
             "endstone_version": str(getattr(self.server, "version", "unknown")),

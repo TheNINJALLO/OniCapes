@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Endstone 0.11.18" src="https://img.shields.io/badge/Endstone-0.11.18-52b7a8?style=flat-square">
+  <img alt="Endstone 0.11.19" src="https://img.shields.io/badge/Endstone-0.11.19-52b7a8?style=flat-square">
   <img alt="BDS 1.26.71.1" src="https://img.shields.io/badge/BDS-1.26.71.1-63b8ff?style=flat-square">
   <img alt="Bedrock protocol 2259" src="https://img.shields.io/badge/Protocol-2259-9c98e3?style=flat-square">
   <img alt="300 bundled capes" src="https://img.shields.io/badge/Bundled%20capes-300-ff9074?style=flat-square">
@@ -41,19 +41,19 @@
 
 ## Install
 
-Oni Capes **v0.11.0** targets Endstone **0.11.18** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
+Oni Capes **v0.11.1** targets Endstone **0.11.19** with Bedrock Dedicated Server **1.26.71.1** and protocol **2259**.
 
-[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/endstone_oni_capes-0.11.0-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/OniCapes-0.11.0.zip) · [SHA-256 checksums](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.0/SHA256SUMS.txt) · [Release notes](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.11.0)
+[Download the plugin wheel](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.1/endstone_oni_capes-0.11.1-py3-none-any.whl) · [Server ZIP](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.1/OniCapes-0.11.1.zip) · [SHA-256 checksums](https://github.com/TheNINJALLO/OniCapes/releases/download/v0.11.1/SHA256SUMS.txt) · [Release notes](https://github.com/TheNINJALLO/OniCapes/releases/tag/v0.11.1)
 
 Read the [upgrade notes](docs/PROGRESSION.md#install-and-upgrade) before replacing a previous version.
 
 1. Stop the server. Back up your world and any existing `plugins/oni_capes/` directory.
 2. Move older Oni Capes wheels out of `plugins/`. Copy the downloaded `.whl` into `plugins/` or extract the wheel from the ZIP's `plugins/` folder. Keep one copy.
-3. Start the server. On a fresh install, the console should report `Oni Capes 0.11.0: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
+3. Start the server. On a fresh install, the console should report `Oni Capes 0.11.1: 300 cape textures loaded.` Reconnect so the client receives the camera presets.
 4. Join as a regular player. Open `/capes` and choose **Collections → The Kingdom**. The five starter capes should be available.
 
 > [!IMPORTANT]
-> v0.11.0 changes the default from all 300 designs to the Kingdom set plus earned collections. Existing direct grants, blocks and previously saved bundled choices carry over. Operators retain bundled access. To keep the earlier behavior, set `enabled` to `false` in `plugins/oni_capes/progression.json` and run `capesadmin reload`.
+> Since v0.11.0, players start with the Kingdom set and earn other collections. Existing direct grants, blocks and previously saved bundled choices carry over. Operators retain bundled access. To keep the earlier behavior, set `enabled` to `false` in `plugins/oni_capes/progression.json` and run `capesadmin reload`.
 
 ## Progression and private designs
 
@@ -133,6 +133,9 @@ Run these commands from the repository root in a Python virtual environment.
 python -m pip install -e ".[test]" build
 python -m pytest -q
 python -m build --wheel
+python tools/package_release.py
 ```
+
+Use a clean `dist/` directory for packaging. The script checks the wheel against the tracked source and catalogue, then creates the server ZIP and `SHA256SUMS.txt`. The [release workflow](https://github.com/TheNINJALLO/OniCapes/blob/main/.github/workflows/release.yml) runs these checks on pull requests and pushes to `main`. To publish, include `.github/releases/<version>.md` and start the commit title with `Release Oni Capes <version> for Endstone <endstone-version>`.
 
 [MIT license](LICENSE) · [Report an issue](https://github.com/TheNINJALLO/OniCapes/issues)

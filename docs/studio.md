@@ -1,6 +1,6 @@
 # Oni wardrobe integration for Bedrock 2259
 
-Oni Capes 0.11.0 uses Endstone 0.11.18's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
+Oni Capes 0.11.1 uses Endstone 0.11.19's packet hooks and a private in-world scene. The client draws ordinary maps, a player actor and the camera view. Search opens Bedrock's built-in sign editor. There are no wardrobe UI resource overrides, DDUI or server forms. The [separate investigation](ui-abi.md) covers the built-in Persona screen and its limitations.
 
 ## Open from a server interaction
 
@@ -20,7 +20,7 @@ The [menu](../src/endstone_oni_capes/studio_menu.py) uses the player's available
 
 ## Device and controls
 
-The platform badge comes from Endstone's `Player.device_os`. The mappings follow `EndstonePlayer` in `src/endstone/core/player.cpp` and `BuildPlatform` in `src/bedrock/platform/build_platform.h` in the 0.11.18 SDK.
+The platform badge comes from Endstone's `Player.device_os`. The mappings follow `EndstonePlayer` in `src/endstone/core/player.cpp` and `BuildPlatform` in `src/bedrock/platform/build_platform.h` in the 0.11.19 SDK.
 
 | Badge | Examples of reported systems | Initial prompts |
 | --- | --- | --- |
@@ -70,6 +70,11 @@ The [wire helpers](../src/endstone_oni_capes/studio_wire.py) receive or build th
 The real player stays in the world. Only empty space is used. No level block, map item, teleport or permanent actor is created. The plugin guards interactions by viewers and closes on incoming damage, movement away from the original position, death, dimension change, teleport, another container or form, or loss of eligibility. A replacement camera or input lock from another plugin takes precedence. Other plugins' form payloads remain untouched.
 
 ## Verification
+
+- For v0.11.1, a fresh install and an upgrade using data generated with the v0.11.0 wheel both ran on Windows BDS 1.26.71.1 and Endstone 0.11.19. The server selected codec 2259, enabled the private 3D wardrobe, loaded 300 capes and served Creator Studio. The saved selection, grants, progression settings, progress and catalogue were unchanged after shutdown. These checks ran without a connected client.
+- Offline inspection of the Linux BDS archive and 0.11.19 SDK matched the server and SDK fields in [the build report](build-check.json).
+
+### Earlier client tests
 
 - Windows BDS 1.26.71.1, Endstone 0.11.18, protocol 2259 and an authenticated Windows Bedrock client on a loopback-only test server. The packaged wheel loaded 300 designs. The original Linux archive was inspected offline.
 - The final 0.10.0 run used just `/capes`. The menu showed PC and keyboard. Closing a blank sign returned to Search. Entering `winter` produced 24 matches over three pages. Collections showed five groups. Holidays opened a three-page list. Yule / Winter Solstice showed 10 designs over two pages. Back restored the previous highlight. Browse returned to 34 pages. Exit after [rotating Garden Wings](wardrobe-turn.jpg) restored first-person view and hotbar slot 1. The wardrobe count was zero after exit and the appearance cache was empty after logout.

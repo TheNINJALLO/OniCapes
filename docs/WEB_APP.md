@@ -29,7 +29,7 @@ Some pages still display **The Kingdom / TK** or older testing labels. Check the
 
 ## Give a player access
 
-In v0.11.0, players start with five Kingdom designs and unlock more through [progression](PROGRESSION.md). Look for the **base** badge in the catalogue. Use the following controls for exceptions and custom designs.
+Since v0.11.0, players start with five Kingdom designs and unlock more through [progression](PROGRESSION.md). Look for the **base** badge in the catalogue. Use the following controls for exceptions and custom designs.
 
 Have the player join the server once. Under **Player access**, enter their exact name in **Player name or verified XUID**. Confirm the identity and existing groups shown below the controls. For duplicate names, enter the verified `xuid:<digits>` or `uuid:<UUID>`.
 

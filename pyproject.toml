@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "endstone-oni-capes"
 dynamic = ["version"]
-description = "Oni Capes private 3D wardrobe for Bedrock 26.71 / Endstone 0.11.18"
+description = "Oni Capes private 3D wardrobe for Bedrock 26.71 / Endstone 0.11.19"
 readme = "README.md"
 authors = [{name = "OniNetwork"}]
 license = "MIT"
@@ -21,7 +21,7 @@ Issues = "https://github.com/TheNINJALLO/OniCapes/issues"
 oni-capes = "endstone_oni_capes:OniCapes"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "endstone==0.11.18"]
+test = ["pytest>=8", "endstone==0.11.19"]
 artwork = ["Pillow>=10"]
 ui = ["playwright>=1.40"]
 

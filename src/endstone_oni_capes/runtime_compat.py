@@ -2,7 +2,7 @@
 from importlib.metadata import PackageNotFoundError, version
 
 TARGET_MINECRAFT = "1.26.71.1"
-TARGET_ENDSTONE = "0.11.18"
+TARGET_ENDSTONE = "0.11.19"
 API_VERSION = "0.11"
 PROTOCOL = 2259
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .protocol import PROTOCOL
+from .runtime_compat import PROTOCOL, TARGET_ENDSTONE, TARGET_MINECRAFT
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ def runtime_blocker(p, *, allow_paused: bool = False) -> Blocker | None:
                        'Cape updates are unavailable because the plugin is not ready. Ask staff to check startup logs.')
     if not p._protocol_ok or p._protocol != getattr(p, "_codec_protocol", PROTOCOL):
         return Blocker('protocol_mismatch', 'Protocol mismatch',
-                       f'Packet writes disabled: server protocol {p._protocol}; check Bedrock 26.71, Endstone 0.11.18 and protocol 2259. '
+                       f'Packet writes disabled: server protocol {p._protocol}; check Bedrock {TARGET_MINECRAFT}, Endstone {TARGET_ENDSTONE} and protocol {PROTOCOL}. '
                        'Ask staff for a matching plugin build. No access grant bypasses this check.')
     if p.engine.fault:
         return Blocker('appearance_fault', 'Appearance safety stop',

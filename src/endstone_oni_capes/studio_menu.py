@@ -11,7 +11,7 @@ SHORT_TITLES = {'tk': 'The Kingdom', 'originals': 'Originals', 'custom': 'Custom
 
 
 def platform(device_os):
-    """Endstone 0.11.18 device_os labels. Unknown clients keep generic hints."""
+    """Endstone device_os labels. Unknown clients keep generic hints."""
     key = ''.join(ch for ch in str(device_os).casefold() if ch.isalnum())
     if key in ('windows', 'win32', 'uwp', 'macos', 'osx', 'linux', 'chromeos'):
         return 'PC'
