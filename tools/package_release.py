@@ -43,12 +43,12 @@ def main():
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
         archive.write(wheel, "plugins/" + wheel.name)
         for name in tracked:
-            if name in {"LICENSE", "README.md", "COMMANDS.md"}:
+            if name == "LICENSE":
                 archive.write(ROOT / name, name)
-            elif name.startswith("docs/") and name.endswith(".md"):
+            elif name in {"README.md", "COMMANDS.md"} or (name.startswith("docs/") and name.endswith(".md")):
                 # Developer references point to source files outside the server ZIP.
                 doc = (ROOT / name).read_text(encoding="utf-8")
-                doc = re.sub(r"\]\(\.\./(?=src/|tests/|tools/)", "](" + online, doc)
+                doc = re.sub(r"\]\((?:\.\./)?(?=src/|tests/|tools/)", "](" + online, doc)
                 doc = re.sub(r"\]\((?=[\w.-]+\.json\))", "](" + online + "docs/", doc)
                 archive.writestr(name, doc)
             elif name.startswith("docs/") and name.endswith((".jpg", ".png", ".svg")):
